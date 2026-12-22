@@ -39,7 +39,7 @@ ai-kit init ../my-app
 
 ### После init
 
-1. Открой `AGENTS.md`: заполни `## Project map` реальными директориями, проверь команды (они взяты из `package.json`; для TypeScript-проекта с `tsconfig.json` без скрипта `typecheck` подставится `npx tsc --noEmit`). Если чего-то не хватает — добавь скрипты `typecheck` / `lint` / `test` / `build`.
+1. Открой `AGENTS.md`: заполни `## Project map` реальными директориями, проверь команды (они взяты из `package.json`; для TypeScript-проекта с `tsconfig.json` без скрипта `typecheck` подставится `npx tsc --noEmit`, а для solution-style tsconfig с `references`, как в Vite-шаблоне, — `npx tsc -b`). Если чего-то не хватает — добавь скрипты `typecheck` / `lint` / `test` / `build`.
 2. Заполни `.opencode/docs/` тем, что уже знаешь о проекте: архитектура, конвенции, токены дизайн-системы, тесты. Пустые шаблоны — это приглашение зафиксировать факты, а не обязательство заполнить всё сразу.
 3. Закоммить `AGENTS.md` и `.opencode/` в репозиторий.
 4. Дальше работа идёт через команды OpenCode: `/spec <задача>`, реализация, `/review`, `/pr`.

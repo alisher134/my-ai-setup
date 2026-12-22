@@ -124,6 +124,32 @@ test('falls back to npx tsc --noEmit for TypeScript without a typecheck script',
   assert.equal(profile.commands.typecheck, 'npx tsc --noEmit');
 });
 
+test('uses tsc -b for solution-style tsconfig projects like the Vite template', (t) => {
+  const dir = makeProject(t, {
+    'package.json': {
+      name: 'vite-ts-solution',
+      dependencies: { vite: '8.0.0', react: '19.0.0', 'react-dom': '19.0.0' },
+      devDependencies: { typescript: '7.0.0', oxlint: '1.0.0' },
+      scripts: { dev: 'vite', build: 'tsc -b && vite build', lint: 'oxlint' },
+    },
+    'pnpm-lock.yaml': '',
+    'tsconfig.json': `{
+      // solution-style config used by the Vite React TS template
+      "files": [],
+      "references": [
+        { "path": "./tsconfig.app.json" },
+        { "path": "./tsconfig.node.json" }
+      ]
+    }`,
+    'tsconfig.app.json': '{}',
+  });
+
+  const profile = detectProject(dir);
+  assert.equal(profile.framework, 'Vite + React');
+  assert.equal(profile.language, 'TypeScript');
+  assert.equal(profile.commands.typecheck, 'npx tsc -b');
+});
+
 test('handles an empty directory without throwing', (t) => {
   const dir = makeProject(t);
   const profile = detectProject(dir);
