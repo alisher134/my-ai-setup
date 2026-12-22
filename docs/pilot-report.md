@@ -70,10 +70,21 @@ Feature set: add a task (title + priority, trimmed, validated), change status, f
 - Kit sync on `test`: `49 unchanged, 0 conflicts`; `--refresh-agents` → `AGENTS.md rules block unchanged`.
 - Live OpenCode: loaded `codebase-audit` and returned concrete findings with `file:line` that were then fixed.
 
+## Follow-up gates: E2E, axe and bundle budget
+
+After the first pilot pass, the remaining quality gaps were closed in `test`:
+
+- **Playwright E2E** (`@playwright/test` 1.66.1): `e2e/task-board.spec.ts` with 3 tests — add/move/filter/persist/delete flow, accessible validation error, and axe scan of the populated screen (`@axe-core/playwright` 4.14.1) expecting zero violations. Config runs against the production preview on `127.0.0.1:4173`, retries 0, trace retained on failure.
+- **Bundle budget** (`scripts/check-bundle-size.mjs`): gzip limits JS ≤ 130 kB, CSS ≤ 20 kB; wired into `pnpm run validate`. Current: JS **102.98 kB gzip** (script measure; Vite reports 106.48 kB raw-gzip), CSS 1.17 kB — pass.
+- **CI** got a second `e2e` job: installs Chromium and runs `pnpm run e2e`, uploading `playwright-report/` on failure.
+- **Gates found during setup (all fixed):** Vitest initially picked up Playwright specs and failed to import `@playwright/test` → restricted `test.include` to `src/**/*.test.{ts,tsx}`; `pnpm run preview -- --host …` passed an extra `--` and preview bound the wrong port → switched webServer to `pnpm exec vite preview --host 127.0.0.1 --port 4173 --strictPort`; Playwright `getByText` matched hidden labels and `<option>` text → scoped/exact locators.
+
+Final verification for this step: `pnpm run validate` ✅ (20/20 unit/component tests, 0 lint warnings, bundle budget pass), `pnpm run e2e` ✅ **3/3** (including axe, zero violations), `test` git tree clean.
+
 ## Limitations / next steps
 
-- CI workflow was validated locally via the same `validate` script; it has not run on GitHub (no remote yet).
-- No e2e/visual tests, no Lighthouse/axe run, no dark theme; acceptable for the pilot size.
-- Bundle grew to ~106 kB gzip because of Zod + React Hook Form; consider route-level code splitting or a bundle budget before adding heavier libraries.
+- CI workflow is validated locally via the same `validate` and `e2e` commands; it has not run on GitHub (no remote yet).
+- Visual regression screenshots and a Lighthouse CI run are not configured yet; no dark theme; acceptable for the pilot size.
+- Bundle has a budget now; consider route-level code splitting before adding heavier libraries.
 - `localStorage` data is per-browser; the ADR records how to replace `entities/task/api` with a backend later.
 - Next pilot idea: take a real freelance/team feature and compare before/after metrics over 2–3 tasks using the same report format.
