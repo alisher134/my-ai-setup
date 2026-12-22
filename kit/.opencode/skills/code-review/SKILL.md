@@ -24,6 +24,7 @@ Use `.opencode/docs/checklists/frontend-review.md` as the detailed checklist. Co
 7. Security: XSS sinks, secrets in client bundles, unsafe URLs, UI-only authorization.
 8. Tests: behavior and edge cases covered; tests are meaningful and not tied to implementation details.
 9. Readability and boundaries: clear names, single responsibility per module, UI separate from business logic and data access, flat control flow, no magic values or unnecessary effects/abstractions. Use the `readability-first` skill as the reference.
+10. Architecture when the project uses FSD: layer direction, slice isolation, public APIs and segment responsibilities per the `fsd-architecture` skill (mandatory together with readability-first).
 
 ## 3. Verify before reporting
 

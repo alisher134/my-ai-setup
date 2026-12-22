@@ -18,6 +18,7 @@ const SKILLS = [
   'perf-audit',
   'design-to-code',
   'readability-first',
+  'fsd-architecture',
 ];
 const COMMANDS = ['spec', 'review', 'fix', 'a11y', 'perf', 'pr', 'retro'];
 const DOCS = [

@@ -9,6 +9,10 @@ Write code so another developer can open almost any file, read it from top to bo
 
 **Goal: minimum cognitive load, not maximum fragmentation.** Separation of concerns does not mean creating as many files as possible.
 
+## Paired skill: FSD Architecture
+
+In a project that follows Feature-Sliced Design, this skill is mandatory together with the `fsd-architecture` skill: FSD decides where code lives and which imports are allowed (layers, slices, segments, public APIs), while this skill decides how code is written inside each module. Generic example folders such as `components/`, `hooks/` and `services/` map to FSD segments `ui/`, `model/` and `api/`; the FSD skill defines the mapping and conflict resolution. Never drop readability rules to satisfy a folder structure, and never break FSD boundaries to keep code together.
+
 ## Priorities (in this order)
 
 1. Readability.

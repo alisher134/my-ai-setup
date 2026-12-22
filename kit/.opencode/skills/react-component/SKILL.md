@@ -11,6 +11,7 @@ description: Build or refactor a React component following project conventions â
 - Read `.opencode/docs/design-system.md` and `.opencode/docs/conventions.md` when present.
 - Check which framework mode, component library, CSS strategy and test utilities the project uses, and follow them.
 - Apply the `readability-first` skill: keep the component focused on rendering and props, and move stateful or data logic into hooks and services.
+- In a Feature-Sliced Design project, follow the `fsd-architecture` skill to place the component in the right layer, slice and segment and import only through public APIs.
 
 ## Component API
 

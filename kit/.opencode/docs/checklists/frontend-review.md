@@ -60,6 +60,15 @@ Reference for `/review`, the `reviewer` subagent and self-review. Not every item
 - [ ] No business logic, API calls or magic values are buried in presentation code.
 - [ ] No unnecessary effects, premature abstractions or one-line files without a distinct responsibility.
 
+## Architecture (when the project uses FSD)
+
+- [ ] Files live in the correct layer, slice and segment; no speculative layers, slices or empty folders.
+- [ ] Imports flow only to lower layers; same-layer slices stay isolated or use a deliberate, documented strategy.
+- [ ] Cross-slice imports go through the slice public API and project alias, never deep internal paths.
+- [ ] Slice `index.ts` is a thin explicit re-export surface (no `export *`, no logic); no segment `index.ts` noise.
+- [ ] `ui/` renders, `model/` owns state and rules, `api/` owns requests, `lib/` owns pure helpers, `config/` owns constants and flags.
+- [ ] FSD skill and readability-first skill are applied together; no FSD exception without documented reasoning.
+
 ## Tests and docs
 
 - [ ] New behavior and edge cases have meaningful tests.
