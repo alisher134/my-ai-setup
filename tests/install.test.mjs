@@ -38,6 +38,7 @@ test('fresh init installs the whole kit and writes the manifest', (t) => {
   assert.deepEqual(result.conflicts, []);
 
   const kitFiles = listKitFiles(realKit);
+  const managedFiles = kitFiles.filter((rel) => !rel.startsWith('.opencode/docs/'));
   assert.ok(kitFiles.length > 10);
   assert.ok(kitFiles.includes('.opencode/opencode.jsonc'));
   assert.ok(kitFiles.includes('.opencode/agents/reviewer.md'));
@@ -57,15 +58,19 @@ test('fresh init installs the whole kit and writes the manifest', (t) => {
   assert.equal(manifest.kitVersion, '0.1.0');
   assert.deepEqual(
     Object.keys(manifest.files).sort(),
-    [...kitFiles].sort(),
+    [...managedFiles].sort(),
   );
-  for (const rel of kitFiles) {
+  for (const rel of managedFiles) {
     assert.equal(
       manifest.files[rel],
       hashContent(fs.readFileSync(path.join(realKit, rel))),
       rel,
     );
   }
+  assert.equal(
+    Object.keys(manifest.files).some((rel) => rel.startsWith('.opencode/docs/')),
+    false,
+  );
 
   assert.ok(fs.existsSync(path.join(target, 'AGENTS.md')));
   assert.equal(result.entries.some((e) => e.path === 'AGENTS.md'), false);
@@ -123,7 +128,10 @@ test('re-running init is idempotent', (t) => {
 
   assert.equal(second.agents, 'kept');
   assert.deepEqual(second.conflicts, []);
-  assert.equal(second.entries.every((e) => e.status === 'unchanged'), true);
+  for (const entry of second.entries) {
+    const expected = entry.path.startsWith('.opencode/docs/') ? 'kept' : 'unchanged';
+    assert.equal(entry.status, expected, entry.path);
+  }
   assert.equal(fs.readFileSync(path.join(target, 'AGENTS.md'), 'utf8'), agentsBefore);
 });
 
@@ -222,7 +230,7 @@ test('sync adds new kit files and forgets removed ones without deleting target f
   const addedRel = '.opencode/skills/extra/SKILL.md';
   fs.mkdirSync(path.join(kit, '.opencode/skills/extra'), { recursive: true });
   fs.writeFileSync(path.join(kit, addedRel), '---\nname: Extra\ndescription: Extra skill\n---\n\nBody.\n');
-  const removedRel = '.opencode/docs/testing.md';
+  const removedRel = '.opencode/skills/bugfix/SKILL.md';
   fs.rmSync(path.join(kit, removedRel));
 
   const result = syncProject({ targetDir: target, kitDir: kit, version: '0.2.0' });
@@ -290,6 +298,33 @@ test('init renders AGENTS.md before writing kit files, so a broken template leav
   );
   assert.equal(fs.existsSync(path.join(target, 'AGENTS.md')), false);
   assert.equal(fs.existsSync(path.join(target, '.opencode')), false);
+});
+
+test('project-owned docs are never tracked by sync and never conflict', (t) => {
+  const target = tmpDir(t, 'ai-kit-target-');
+  initProject({ targetDir: target, kitDir: realKit, version: '0.5.0' });
+
+  const docsRel = '.opencode/docs/testing.md';
+  fs.writeFileSync(path.join(target, docsRel), '# Project testing notes\n');
+  assert.equal(Object.hasOwn(readManifest(target).files, docsRel), false);
+
+  const result = syncProject({ targetDir: target, kitDir: realKit, version: '0.5.0' });
+  assert.deepEqual(result.conflicts, []);
+  assert.equal(result.entries.some((entry) => entry.path === docsRel), false);
+  assert.equal(
+    fs.readFileSync(path.join(target, docsRel), 'utf8'),
+    '# Project testing notes\n',
+  );
+
+  fs.rmSync(path.join(target, '.opencode/docs/conventions.md'));
+  const reinit = initProject({ targetDir: target, kitDir: realKit, version: '0.5.0' });
+  assert.equal(statusOf(reinit, docsRel), 'kept');
+  assert.equal(statusOf(reinit, '.opencode/docs/conventions.md'), 'created');
+  assert.equal(
+    fs.readFileSync(path.join(target, docsRel), 'utf8'),
+    '# Project testing notes\n',
+  );
+  assert.equal(Object.hasOwn(readManifest(target).files, docsRel), false);
 });
 
 test('sync never overwrites the project-owned AGENTS.md', (t) => {

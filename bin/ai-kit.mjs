@@ -63,14 +63,14 @@ function printResult(command, result) {
     console.log(`  ${label.padEnd(11)} AGENTS.md${note}`);
   }
 
-  const counts = { created: 0, updated: 0, unchanged: 0, overwritten: 0, conflict: 0 };
+  const counts = { created: 0, updated: 0, unchanged: 0, overwritten: 0, kept: 0, conflict: 0 };
   for (const entry of result.entries) {
     counts[entry.status] += 1;
     console.log(`  ${entry.status.padEnd(11)} ${entry.path}`);
   }
 
   console.log(
-    `\nSummary: ${counts.created} created, ${counts.updated} updated, ${counts.unchanged} unchanged, ${counts.overwritten} overwritten, ${counts.conflict} conflicts`,
+    `\nSummary: ${counts.created} created, ${counts.updated} updated, ${counts.unchanged} unchanged, ${counts.overwritten} overwritten, ${counts.kept} kept, ${counts.conflict} conflicts`,
   );
 
   if (result.conflicts.length > 0) {

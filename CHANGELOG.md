@@ -4,7 +4,8 @@
 
 - Added install profiles: `full` (default, all 20 skills and 10 commands) and `core` (12 core skills, 9 commands) to keep the per-step skill catalog small on most projects. The chosen profile is stored in `.opencode/.ai-kit-manifest.json` and respected by `sync`.
 - Added `sync --refresh-agents`: updates only the kit rules block in `AGENTS.md` between `<!-- ai-kit:rules:start -->` and `<!-- ai-kit:rules:end -->`, preserving project edits outside the block.
-- Added `lib/profiles.mjs`, `lib/agents.mjs`, `kit/profiles.json` and tests (53 total).
+- `.opencode/docs/**` became project-owned templates: installed once at `init` (existing files are kept with status `kept` on re-init), never tracked in the manifest, skipped by `sync`, so project-filled docs never cause conflicts.
+- Added `lib/profiles.mjs`, `lib/agents.mjs`, `kit/profiles.json` and tests (54 total).
 - README updated: profiles, AGENTS.md refresh workflow, changed repository structure.
 
 ## 0.4.0 — 2026-12-22
