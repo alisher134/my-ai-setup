@@ -179,7 +179,7 @@ ai-kit doctor /path/to/project --strict   # exit 1 даже из-за преду
 ## Разработка
 
 ```bash
-npm test              # node --test "tests/*.test.mjs"
+npm test              # node --test tests/*.test.mjs
 node bin/ai-kit.mjs --help
 ```
 
