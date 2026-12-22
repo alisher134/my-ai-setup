@@ -81,6 +81,14 @@ After the first pilot pass, the remaining quality gaps were closed in `test`:
 
 Final verification for this step: `pnpm run validate` ✅ (20/20 unit/component tests, 0 lint warnings, bundle budget pass), `pnpm run e2e` ✅ **3/3** (including axe, zero violations), `test` git tree clean.
 
+## Follow-up: `ai-kit doctor` (kit 0.6.0)
+
+Added `ai-kit doctor <target> [--json] [--strict]` to diagnose the setup itself: manifest/version/profile, missing or locally modified managed kit files, `AGENTS.md` rules block and `Project map`, unfilled project docs, missing core scripts, disabled TS `strict` (including solution-style tsconfigs), git repo and CI config.
+
+- On `test`: **12 ok, 0 warnings, 0 failures** after syncing the manifest to `0.6.0`.
+- On a fresh `init --profile core` demo: **6 ok, 6 warnings** (placeholder map, template docs, missing scripts/tsconfig/git/CI); `--strict` exits 1.
+- Covered by unit + CLI tests: 62/62 in `my-ai-setup`.
+
 ## Limitations / next steps
 
 - CI workflow is validated locally via the same `validate` and `e2e` commands; it has not run on GitHub (no remote yet).
