@@ -1,0 +1,60 @@
+# Frontend Review Checklist
+
+Reference for `/review`, the `reviewer` subagent and self-review. Not every item applies to every change — report only real, verified issues.
+
+## Severity
+
+- **Blocker:** incorrect behavior, crash, data loss, security hole, build or test failure, inaccessible core flow.
+- **Major:** real regression, missing important state or test, significant accessibility or performance problem.
+- **Minor:** limited-impact bug or gap worth fixing.
+- **Nit:** optional polish; never blocks.
+
+## Correctness and behavior
+
+- [ ] Logic matches the stated intent and acceptance criteria.
+- [ ] Edge cases handled: empty, null, long text, slow or failed requests, permissions, invalid input.
+- [ ] Async flows: race conditions, cancellation, stale responses, error propagation.
+- [ ] Forms: validation consistent with the server contract, disabled/submitting states, reset, double submit.
+
+## React and state
+
+- [ ] Hook rules respected; effects have correct dependencies and cleanup; no derived state kept in state.
+- [ ] Keys stable and unique; no array index keys for reorderable items.
+- [ ] No state mutation; state lives at the right level; URL and server-state patterns respected.
+- [ ] Server/client boundaries correct (no hooks in server components; `'use client'` only where needed).
+- [ ] Memoization added only with a concrete reason.
+
+## UI states and UX
+
+- [ ] Loading, empty, error, success and disabled states exist and look intentional.
+- [ ] Responsive layout at small and large breakpoints; no overflow or hidden controls.
+- [ ] User actions give feedback: pending indicators, errors and toasts are perceivable and dismissible.
+- [ ] No layout shift from images, fonts or async content.
+
+## Accessibility
+
+- [ ] Semantic elements and heading order; landmarks where relevant.
+- [ ] Accessible names on controls; labels and errors tied to inputs.
+- [ ] Keyboard operable, logical focus order, visible focus, focus managed in overlays, Escape closes.
+- [ ] ARIA only where needed and correct; no `aria-hidden` on focusable elements; no positive tabindex.
+- [ ] Contrast sufficient; information not conveyed by color alone; reduced motion respected.
+
+## Performance
+
+- [ ] No heavy dependency or large module pulled into the critical path without reason.
+- [ ] Images sized, optimized and lazy-loaded appropriately; LCP image prioritized.
+- [ ] No obvious request waterfalls or duplicate fetches.
+- [ ] Expensive computations or re-renders justified or measured; lists handled at scale.
+
+## Types, contracts and security
+
+- [ ] No `any`, unsafe casts or ignored nullables hiding bugs.
+- [ ] API types match actual request and response contracts; error shapes handled.
+- [ ] No XSS sinks with untrusted content; URLs validated; no secrets in client code.
+- [ ] Authorization not enforced only in the UI.
+
+## Tests and docs
+
+- [ ] New behavior and edge cases have meaningful tests.
+- [ ] Tests assert behavior, not implementation details; no weakened assertions or skips.
+- [ ] Docs or `AGENTS.md` updated when contracts or conventions changed.

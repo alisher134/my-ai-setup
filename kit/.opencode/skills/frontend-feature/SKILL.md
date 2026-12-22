@@ -1,0 +1,62 @@
+---
+name: Frontend Feature
+description: Plan and implement a user-facing frontend feature end-to-end in React and TypeScript — spec with acceptance criteria and UI states, plan, vertical slices, tests, verification and reporting. Use when adding or changing user-visible behavior.
+---
+
+# Frontend Feature
+
+Use for any new user-visible feature or meaningful change to existing behavior.
+
+## 1. Understand before writing code
+
+- Read `AGENTS.md` and only the relevant files in `.opencode/docs/`.
+- Find existing components, hooks, utilities, API clients and tests that already solve part of the problem. Reuse before creating.
+- Identify unknowns. If a product or design decision is ambiguous and would change the implementation, ask instead of inventing it.
+
+## 2. Write a short spec
+
+For anything bigger than a trivial fix, produce (in chat or via `/spec`):
+
+- Goal in one or two sentences.
+- In scope / out of scope.
+- Acceptance criteria as testable statements.
+- UI states: loading, empty, error, success, disabled/submitting, permission and responsive variants that apply.
+- Data contracts: request/response shapes, validation, error cases, nullable fields.
+- Test plan and verification steps.
+
+For multi-file or ambiguous work, wait for approval of the spec/plan before editing.
+
+## 3. Plan the change
+
+- List files to create/modify and the order of work.
+- Prefer small vertical slices that keep the app working after each step.
+- Match existing patterns; do not introduce a new state library, fetch layer, styling system or dependency without approval.
+
+## 4. Implement
+
+- Types and contracts first, then data/state, then UI, then integration.
+- Keep business logic out of presentational components; keep components focused.
+- Handle every state from the spec in the UI, not just the happy path.
+- No `any`, no silent `catch`, no mock data left in production paths, no commented-out code.
+
+## 5. Test
+
+- Test user-visible behavior and edge cases, not implementation details.
+- Cover loading, empty, error and success where the project's test setup allows it.
+- Add an e2e test only for critical flows and only if the project already uses e2e tests.
+
+## 6. Verify
+
+- Run the checks listed in `AGENTS.md` that are relevant to the change (typecheck, lint, test, build, e2e).
+- If a browser tool is available, open the changed screen, check console and network errors, and compare desktop and mobile layouts.
+- Fix failures before reporting. If something cannot be verified, say so explicitly.
+
+## 7. Report
+
+Summarize: what changed, files touched, checks run with results, screenshots or manual verification notes, and remaining risks/follow-ups. Never say "done" without the verification evidence above.
+
+## Avoid
+
+- Rewriting surrounding code or renaming things outside the task.
+- Inventing API endpoints, fields or design decisions.
+- Leaving TODOs or placeholders in a delivered feature.

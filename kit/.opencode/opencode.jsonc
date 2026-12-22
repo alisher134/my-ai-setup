@@ -1,0 +1,26 @@
+{
+  "$schema": "https://opencode.ai/config.json"
+
+  // This project config is intentionally minimal and portable: it is safe to
+  // commit and share with a team. Personal choices can be added per project.
+  //
+  // Pin models for this project (for example on a personal or freelance repo;
+  // leave unset in shared repos so each developer uses their own model):
+  //
+  // "model": "<provider>/<strong-model>",
+  // "agents": {
+  //   "reviewer": { "model": "<provider>/<model-from-another-family>" },
+  //   "explore": { "model": "<provider>/<fast-cheap-model>" }
+  // },
+  //
+  // Add project-specific MCP servers only when the whole team can use them:
+  //
+  // "mcp": {
+  //   "servers": {
+  //     "playwright": {
+  //       "type": "local",
+  //       "command": ["npx", "-y", "@playwright/mcp@latest"]
+  //     }
+  //   }
+  // }
+}
