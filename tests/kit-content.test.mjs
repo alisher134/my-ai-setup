@@ -303,6 +303,17 @@ test('docs and checklists exist with expected content', () => {
   assert.match(readKit('.opencode/docs/checklists/frontend-review.md'), /Frontend Review Checklist/);
 });
 
+test('kit workflow requires an independent reviewer after non-trivial changes', () => {
+  assert.match(readKit('AGENTS.md.template'), /`reviewer` subagent/);
+  for (const id of ['frontend-feature', 'bugfix', 'readability-first']) {
+    assert.match(
+      readKit(`.opencode/skills/${id}/SKILL.md`),
+      /`reviewer` subagent/,
+      `${id}: missing reviewer requirement`,
+    );
+  }
+});
+
 test('kit is self-contained: no superpowers, provider pins or local paths', () => {
   for (const file of listAllFiles(kitDir)) {
     const text = fs.readFileSync(file, 'utf8');

@@ -145,6 +145,7 @@ Then:
 
 - Remove comments that explain what the code should have said itself; keep comments that explain non-obvious constraints and reasons.
 - If you cannot explain why a line exists, restructure or remove it instead of adding a comment.
+- For non-trivial changes, run the `reviewer` subagent in a fresh context (or `/review`) after self-review, resolve Blocker/Major findings, and include the review outcome in the final report.
 - Review the final diff as a stranger and summarize in the final message which boundaries and names changed and what was verified.
 
 ## References

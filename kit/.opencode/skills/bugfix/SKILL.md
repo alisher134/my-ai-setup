@@ -33,8 +33,9 @@ Common React suspects: stale closures and wrong effect dependencies; effects wit
 ## 5. Verify
 
 - Confirm the regression test now passes; run the project's relevant checks from `AGENTS.md` (typecheck, lint, tests, build when relevant).
+- For non-trivial fixes, run the `reviewer` subagent in a fresh context (or `/review`) after checks pass and resolve every Blocker/Major finding.
 - If the bug was visual or interactive, verify in a browser tool or describe the exact manual verification.
 
 ## 6. Report
 
-State: symptom, root cause with file:line, the fix, the failing-then-passing test, checks run, and any follow-up risks.
+State: symptom, root cause with file:line, the fix, the failing-then-passing test, checks run, review outcome and any follow-up risks.

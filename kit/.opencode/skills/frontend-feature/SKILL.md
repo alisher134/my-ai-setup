@@ -55,9 +55,14 @@ For multi-file or ambiguous work, wait for approval of the spec/plan before edit
 - If a browser tool is available, open the changed screen, check console and network errors, and compare desktop and mobile layouts.
 - Fix failures before reporting. If something cannot be verified, say so explicitly.
 
-## 7. Report
+## 7. Independent review
 
-Summarize: what changed, files touched, checks run with results, screenshots or manual verification notes, and remaining risks/follow-ups. Never say "done" without the verification evidence above.
+- For every non-trivial feature or change, launch the `reviewer` subagent in a fresh context (or run `/review`) after local checks pass.
+- Fix every Blocker and Major finding, re-run the relevant checks, and summarize the review outcome plus any deferred Minor findings in the final report.
+
+## 8. Report
+
+Summarize: what changed, files touched, checks run with results, screenshots or manual verification notes, the independent review outcome, and remaining risks/follow-ups. Never say "done" without the verification evidence above.
 
 ## Avoid
 

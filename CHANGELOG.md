@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0 — 2026-12-22
+
+- Quality-first workflow: after every non-trivial change the agent must run the `reviewer` subagent in a fresh context (or `/review`), fix Blocker/Major findings, and report the review outcome — added to `AGENTS.md.template`, `frontend-feature`, `bugfix` and `readability-first`.
+- Standardized model policy on `opencode-go/deepseek-v4.1-flash` for all roles (main, planner, reviewer, explore); reviewer runs on the same model in a fresh context by default, cross-family review is optional.
+- Starter e2e smoke test no longer asserts the exact H1 text: it checks the `main` landmark plus any level-1 heading, so feature work that changes the page title does not break the existing smoke.
+- Tests: 69 total (workflow + starter e2e assertions added).
+
 ## 0.7.0 — 2026-12-22
 
 - Added `ai-kit create <target-dir> [--template react-vite] [--profile full|core]`: scaffolds a ready-to-run Vite + React 19 + strict TypeScript project with FSD layers, oxlint (react/jsx-a11y/vitest), Vitest + Testing Library + MSW, Playwright + axe, bundle budget, GitHub Actions CI, prefilled `AGENTS.md` and starter project docs, then installs the kit.

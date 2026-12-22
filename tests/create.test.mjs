@@ -53,6 +53,10 @@ test('create scaffolds a runnable starter with prefilled AGENTS.md and docs', (t
   assert.equal(fs.existsSync(path.join(target, 'gitignore')), false);
   assert.match(fs.readFileSync(path.join(target, '.gitignore'), 'utf8'), /\.env/);
 
+  const smokeSpec = fs.readFileSync(path.join(target, 'e2e/smoke.spec.ts'), 'utf8');
+  assert.match(smokeSpec, /getByRole\('main'\)/);
+  assert.equal(smokeSpec.includes("name: 'AI-ready React starter'"), false);
+
   const manifest = JSON.parse(fs.readFileSync(path.join(target, MANIFEST_PATH), 'utf8'));
   assert.equal(manifest.kitVersion, VERSION);
   assert.equal(manifest.profile, 'full');
