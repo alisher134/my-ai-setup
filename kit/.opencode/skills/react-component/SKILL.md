@@ -10,6 +10,7 @@ description: Build or refactor a React component following project conventions â
 - Find the closest existing component or primitive and the design tokens/styles used in this project. Reuse or extend them.
 - Read `.opencode/docs/design-system.md` and `.opencode/docs/conventions.md` when present.
 - Check which framework mode, component library, CSS strategy and test utilities the project uses, and follow them.
+- Apply the `readability-first` skill: keep the component focused on rendering and props, and move stateful or data logic into hooks and services.
 
 ## Component API
 

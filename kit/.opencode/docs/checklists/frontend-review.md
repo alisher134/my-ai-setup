@@ -53,6 +53,13 @@ Reference for `/review`, the `reviewer` subagent and self-review. Not every item
 - [ ] No XSS sinks with untrusted content; URLs validated; no secrets in client code.
 - [ ] Authorization not enforced only in the UI.
 
+## Readability and boundaries
+
+- [ ] Every changed file can be read top to bottom; names are clear and consistent with the domain.
+- [ ] Components, hooks, services, pure rules, constants and types each own one responsibility.
+- [ ] No business logic, API calls or magic values are buried in presentation code.
+- [ ] No unnecessary effects, premature abstractions or one-line files without a distinct responsibility.
+
 ## Tests and docs
 
 - [ ] New behavior and edge cases have meaningful tests.

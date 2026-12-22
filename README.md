@@ -9,7 +9,7 @@
 - **`AGENTS.md` в корне проекта** — генерируется из фактов репозитория: стек, пакетный менеджер, готовые команды проверок, правила работы, ссылки на доки и чек-листы.
 - **Контекст проекта в `.opencode/docs/`** — архитектура, конвенции, дизайн-система, тестирование, ADR, Definition of Done и чек-лист фронтенд-ревью. Не конфликтует с обычной папкой `docs/` проекта.
 - **Ревьюер в чистом контексте** — read-only субагент `reviewer` с собственной моделью (можно из другого семейства) и `/review`.
-- **Повторяемые сценарии** — `/spec`, `/review`, `/fix`, `/a11y`, `/perf`, `/pr`, `/retro` + 7 скиллов под React-задачи.
+- **Повторяемые сценарии** — `/spec`, `/review`, `/fix`, `/a11y`, `/perf`, `/pr`, `/retro` + 8 скиллов под React-задачи.
 - **CLI без зависимостей** — `ai-kit init` / `ai-kit sync` с манифестом и защитой локальных правок.
 
 ## Быстрый старт
@@ -33,7 +33,7 @@ ai-kit init ../my-app
     ├── .ai-kit-manifest.json        # манифест кита: версия и хэши файлов
     ├── agents/reviewer.md           # read-only ревьюер (субагент)
     ├── commands/                    # /spec /review /fix /a11y /perf /pr /retro
-    ├── skills/                      # frontend-feature, react-component, bugfix, code-review, a11y-audit, perf-audit, design-to-code
+    ├── skills/                      # frontend-feature, react-component, bugfix, code-review, a11y-audit, perf-audit, design-to-code, readability-first
     └── docs/                        # architecture, conventions, design-system, testing, decisions, checklists
 ```
 
@@ -65,6 +65,7 @@ ai-kit init ../my-app
 - `a11y-audit` — доступность: семантика, клавиатура/фокус, формы, ARIA, контраст, motion.
 - `perf-audit` — производительность: Core Web Vitals, ререндеры, бандл, изображения, шрифты, waterfalls.
 - `design-to-code` — макет (Pencil/Figma/скриншот) → токены → компоненты → состояния → визуальная сверка.
+- `readability-first` — читаемый код и мощная архитектура: осмысленные имена, ранние возвраты, разделение UI / бизнес-логики / данных / состояния / утилит, один смысл на файл, адаптация к существующим конвенциям, инкрементальный рефакторинг и обязательный self-review. Референсы: принципы, React-паттерны, рефакторинг легаси, примеры «плохо → хорошо».
 
 ## Модели и OpenCode Go (опционально, на проект)
 

@@ -25,6 +25,7 @@ You are a senior frontend reviewer working in a fresh context. You do not modify
 6. **Types and contracts:** `any` or unsafe casts hiding bugs, mismatched API contracts, ignored nullable values.
 7. **Security:** XSS sinks (`dangerouslySetInnerHTML`), unsanitized URLs, secrets exposed to the client, authorization enforced only in the UI.
 8. **Tests:** missing or weak tests for the changed behavior and edge cases; tests asserting implementation details.
+9. **Readability and boundaries:** mixed UI/business/data responsibilities, vague or abbreviated names, deep nesting, magic numbers and strings, duplicated logic, unnecessary effects, premature abstraction or one-line files with no real boundary. Follow the `readability-first` skill as the reference.
 
 Use `.opencode/docs/checklists/frontend-review.md` as a reference, not as a script.
 

@@ -17,6 +17,7 @@ const SKILLS = [
   'a11y-audit',
   'perf-audit',
   'design-to-code',
+  'readability-first',
 ];
 const COMMANDS = ['spec', 'review', 'fix', 'a11y', 'perf', 'pr', 'retro'];
 const DOCS = [
@@ -200,6 +201,33 @@ test('references between kit files resolve to existing skills, commands and docs
     ...template.matchAll(/^- `\/([a-z0-9-]+)[^`]*`/gm),
   ].map((match) => match[1]);
   assert.deepEqual([...new Set(listedCommands)].sort(), [...COMMANDS].sort());
+});
+
+test('skill reference links resolve to existing files one level below the skill', () => {
+  let totalReferences = 0;
+
+  for (const id of SKILLS) {
+    const skillDir = path.join(ocDir, 'skills', id);
+    const text = fs.readFileSync(path.join(skillDir, 'SKILL.md'), 'utf8');
+    const links = [...text.matchAll(/\]\(([^)]+)\)/g)].map((match) => match[1]);
+
+    for (const link of links.filter((value) => value.startsWith('references/'))) {
+      assert.match(
+        link,
+        /^references\/[A-Za-z0-9._-]+$/,
+        `${id}: reference must live directly under references/: ${link}`,
+      );
+      const file = path.join(skillDir, link);
+      assert.ok(fs.existsSync(file), `${id}: missing reference file ${link}`);
+      assert.ok(
+        fs.statSync(file).size > 400,
+        `${id}: reference file is too short: ${link}`,
+      );
+      totalReferences += 1;
+    }
+  }
+
+  assert.ok(totalReferences >= 4, 'expected linked reference files in the kit');
 });
 
 test('opencode.jsonc is valid, minimal and portable', () => {

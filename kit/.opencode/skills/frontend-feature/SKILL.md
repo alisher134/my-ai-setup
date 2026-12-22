@@ -35,6 +35,7 @@ For multi-file or ambiguous work, wait for approval of the spec/plan before edit
 ## 4. Implement
 
 - Types and contracts first, then data/state, then UI, then integration.
+- Follow the `readability-first` skill: expressive names, small focused functions, guard clauses, and UI kept separate from business logic and data access.
 - Keep business logic out of presentational components; keep components focused.
 - Handle every state from the spec in the UI, not just the happy path.
 - No `any`, no silent `catch`, no mock data left in production paths, no commented-out code.

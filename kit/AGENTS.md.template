@@ -41,6 +41,7 @@ Read only what is relevant to the task:
 ## Working rules
 
 - Read the relevant code and docs first; follow existing patterns and naming.
+- For any code you write, refactor or review, load and follow the `readability-first` skill: readable top-to-bottom files, clear responsibility boundaries, explicit names, no unnecessary abstraction.
 - For multi-file or ambiguous work, write a short spec and plan first (`/spec`) and wait for approval.
 - Ask before adding dependencies, changing public APIs, or refactoring outside the task scope.
 - Behavior changes need tests. UI work must cover loading, empty, error and edge states.
