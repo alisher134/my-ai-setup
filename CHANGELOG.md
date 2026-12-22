@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.0 — 2026-12-22
+
+- Added `ai-kit create <target-dir> [--template react-vite] [--profile full|core]`: scaffolds a ready-to-run Vite + React 19 + strict TypeScript project with FSD layers, oxlint (react/jsx-a11y/vitest), Vitest + Testing Library + MSW, Playwright + axe, bundle budget, GitHub Actions CI, prefilled `AGENTS.md` and starter project docs, then installs the kit.
+- Added `templates/react-vite/` (22 starter files + 4 starter docs) and `lib/create.mjs`.
+- Added `msw` to library detection (`AGENTS.md` libraries line now includes MSW/Playwright).
+- `npm test` script now targets `tests/*.test.mjs` so template files under `src/test/` are never picked up as kit tests.
+- Package prepared for npm: `files`, dual bin (`ai-kit`, `my-ai-setup`), LICENSE, repository metadata.
+- Tests: 68 total (create + CLI coverage).
+- Verified generated starter end-to-end: `pnpm install` → `pnpm run validate` → `pnpm run e2e` (2/2 incl. axe) → `ai-kit doctor` (12 ok, 0 warnings).
+
 ## 0.6.0 — 2026-12-22
 
 - Added `ai-kit doctor <target-dir> [--json] [--strict]`: diagnoses manifest/version/profile, missing or locally modified managed kit files, `AGENTS.md` rules block and `Project map`, unfilled project docs, missing core package scripts, disabled TypeScript `strict` mode (including solution-style `references`), missing git repository and missing CI configuration.

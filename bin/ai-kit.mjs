@@ -3,18 +3,24 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { refreshAgentsRules } from '../lib/agents.mjs';
+import { createProject } from '../lib/create.mjs';
 import { diagnoseProject } from '../lib/doctor.mjs';
 import { initProject, syncProject } from '../lib/install.mjs';
 
 const USAGE = `Usage:
-  ai-kit init <target-dir> [--profile full|core] [--force]   Install the AI kit into a project
-  ai-kit sync <target-dir> [--force] [--refresh-agents]      Update kit-managed files in a project
-  ai-kit doctor <target-dir> [--json] [--strict]             Check project health against the kit
-  ai-kit --help                                              Show this help
+  ai-kit create <target-dir> [--template react-vite] [--profile full|core]   Scaffold a new project with the kit
+  ai-kit init <target-dir> [--profile full|core] [--force]                    Install the AI kit into an existing project
+  ai-kit sync <target-dir> [--force] [--refresh-agents]                       Update kit-managed files in a project
+  ai-kit doctor <target-dir> [--json] [--strict]                              Check project health against the kit
+  ai-kit --help                                                               Show this help
 
 Profiles:
   full  (default) every skill and command
   core  12 core skills and 9 commands for most projects
+
+Templates:
+  react-vite  Vite + React + TypeScript strict, FSD layers, Vitest/RTL/MSW,
+              Playwright + axe, bundle budget, CI, prefilled AGENTS.md and docs
 
 AGENTS.md is created once at init and is never overwritten by sync.
 --refresh-agents updates only the kit rules block in AGENTS.md between the
@@ -27,6 +33,7 @@ function parseArgs(argv) {
   const flags = new Set();
   const positionals = [];
   let profile;
+  let template;
 
   for (let index = 0; index < argv.length; index += 1) {
     const arg = argv[index];
@@ -46,6 +53,17 @@ function parseArgs(argv) {
       const value = arg.slice('--profile='.length);
       if (!value) throw new Error('Option --profile requires a value.');
       profile = value;
+    } else if (arg === '--template') {
+      const value = argv[index + 1];
+      if (!value || value.startsWith('-')) {
+        throw new Error('Option --template requires a value.');
+      }
+      template = value;
+      index += 1;
+    } else if (arg.startsWith('--template=')) {
+      const value = arg.slice('--template='.length);
+      if (!value) throw new Error('Option --template requires a value.');
+      template = value;
     } else if (arg.startsWith('-')) {
       throw new Error(`Unknown option: ${arg}`);
     } else {
@@ -53,7 +71,7 @@ function parseArgs(argv) {
     }
   }
 
-  return { flags, positionals, profile };
+  return { flags, positionals, profile, template };
 }
 
 function printResult(command, result) {
@@ -85,6 +103,21 @@ function printResult(command, result) {
   }
 }
 
+function printCreateResult(result) {
+  const counts = { created: 0, updated: 0, unchanged: 0, overwritten: 0, kept: 0, conflict: 0 };
+  for (const entry of result.entries) counts[entry.status] += 1;
+
+  console.log(
+    `AI project created in ${result.targetDir} (template: ${result.template}, profile: ${result.profile})\n`,
+  );
+  console.log(`  starter files: ${result.starterFiles} copied`);
+  console.log(`  AGENTS.md: created (starter stack and Project map prefilled)`);
+  console.log(
+    `  kit files: ${counts.created} created, ${counts.updated} updated, ${counts.unchanged} unchanged, ${counts.conflict} conflicts`,
+  );
+  console.log(`\nNext steps:\n  cd ${result.targetDir}\n  pnpm install\n  pnpm exec playwright install chromium\n  pnpm run validate\n  pnpm run e2e`);
+}
+
 function printDoctorResult(result) {
   console.log(`AI kit doctor — ${result.targetDir}\n`);
   for (const check of result.checks) {
@@ -108,7 +141,7 @@ function main() {
     return;
   }
 
-  const { flags, positionals, profile } = parsed;
+  const { flags, positionals, profile, template } = parsed;
 
   if (flags.has('help')) {
     console.log(USAGE);
@@ -122,7 +155,7 @@ function main() {
   }
 
   const [command, target, ...rest] = positionals;
-  if (!['init', 'sync', 'doctor'].includes(command)) {
+  if (!['create', 'init', 'sync', 'doctor'].includes(command)) {
     console.error(`Unknown command: ${command}\n\n${USAGE}`);
     process.exitCode = 1;
     return;
@@ -134,9 +167,15 @@ function main() {
     return;
   }
 
+  if (command !== 'create' && template !== undefined) {
+    console.error('Error: --template is only supported by create.');
+    process.exitCode = 1;
+    return;
+  }
+
   if (command === 'sync' && profile !== undefined) {
     console.error(
-      'Error: --profile is only supported by init. Use "ai-kit init <target> --profile <name>" to install or switch profiles.',
+      'Error: --profile is only supported by init and create. Use "ai-kit init <target> --profile <name>" or "ai-kit create <target> --profile <name>".',
     );
     process.exitCode = 1;
     return;
@@ -148,7 +187,19 @@ function main() {
     return;
   }
 
-  if (command === 'doctor' && (profile !== undefined || flags.has('force') || flags.has('refresh-agents'))) {
+  if (
+    command === 'create' &&
+    (flags.has('force') || flags.has('refresh-agents'))
+  ) {
+    console.error('Error: --force and --refresh-agents are not supported by create.');
+    process.exitCode = 1;
+    return;
+  }
+
+  if (
+    command === 'doctor' &&
+    (profile !== undefined || flags.has('force') || flags.has('refresh-agents'))
+  ) {
     console.error('Error: --profile, --force and --refresh-agents are not supported by doctor.');
     process.exitCode = 1;
     return;
@@ -169,6 +220,27 @@ function main() {
   ).version;
   const kitDir = path.join(rootDir, 'kit');
   const force = flags.has('force');
+
+  if (command === 'create') {
+    let result;
+    try {
+      result = createProject({
+        targetDir: target,
+        kitDir,
+        templatesDir: path.join(rootDir, 'templates'),
+        version,
+        profile,
+        template,
+      });
+    } catch (error) {
+      console.error(`Error: ${error.message}`);
+      process.exitCode = 1;
+      return;
+    }
+
+    printCreateResult(result);
+    return;
+  }
 
   if (command === 'doctor') {
     let result;

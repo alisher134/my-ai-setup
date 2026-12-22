@@ -89,6 +89,13 @@ Added `ai-kit doctor <target> [--json] [--strict]` to diagnose the setup itself:
 - On a fresh `init --profile core` demo: **6 ok, 6 warnings** (placeholder map, template docs, missing scripts/tsconfig/git/CI); `--strict` exits 1.
 - Covered by unit + CLI tests: 62/62 in `my-ai-setup`.
 
+## Follow-up: starter template and `ai-kit create` (kit 0.7.0)
+
+- Added `templates/react-vite/` (22 starter files + 4 starter docs) and `ai-kit create <dir> [--template react-vite] [--profile full|core]`.
+- `create` copies the template, installs the kit, generates `AGENTS.md` with prefilled stack + `Project map`, and writes starter project docs so `doctor` is green (after `git init`).
+- Verified the npm tarball locally (`npm pack` → install in temp dir): both bins (`ai-kit`, `my-ai-setup`) work; the template's `gitignore` is renamed to `.gitignore` on create because npm excludes files literally named `.gitignore` from packages. `npm pack --dry-run`: 97 files, ~153 kB tarball.
+- Generated starter verification: `pnpm install` → `pnpm run validate` (1 unit test, 0 lint warnings, bundle JS 66.24 kB gzip / budget 130) → `pnpm run e2e` 2/2 (incl. axe, 0 violations) → `ai-kit doctor` **12 ok, 0 warnings, 0 failures**.
+
 ## Limitations / next steps
 
 - CI workflow is validated locally via the same `validate` and `e2e` commands; it has not run on GitHub (no remote yet).

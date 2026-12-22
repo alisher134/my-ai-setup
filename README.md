@@ -10,12 +10,31 @@
 - **Контекст проекта в `.opencode/docs/`** — архитектура, конвенции, дизайн-система, тестирование, ADR, Definition of Done и чек-лист фронтенд-ревью. Не конфликтует с обычной папкой `docs/` проекта.
 - **Ревьюер в чистом контексте** — read-only субагент `reviewer` с собственной моделью (можно из другого семейства) и `/review`.
 - **Повторяемые сценарии** — 10 команд (`/spec`, `/review`, `/fix`, `/test`, `/security`, `/a11y`, `/perf`, `/pr`, `/retro`, `/audit`) + 20 скиллов под React-задачи.
-- **CLI без зависимостей** — `ai-kit init` / `ai-kit sync` с манифестом и защитой локальных правок.
+- **CLI без зависимостей** — `ai-kit create` (новый проект со стартовым шаблоном), `init` / `sync` с манифестом и защитой локальных правок, `doctor` для диагностики здоровья проекта.
 
 ## Быстрый старт
 
+### Новый проект одной командой
+
 ```bash
-# из корня my-ai-setup; target может быть существующим проектом или путём под новый
+npx my-ai-setup create my-app
+# или после глобальной установки:
+npm install -g my-ai-setup
+ai-kit create my-app
+
+cd my-app
+pnpm install
+pnpm exec playwright install chromium
+pnpm run validate
+pnpm run e2e
+```
+
+`create` копирует стартовый шаблон `react-vite` (Vite + React 19 + строгий TypeScript, FSD-слои, oxlint, Vitest + Testing Library + MSW, Playwright + axe, bundle-бюджет, GitHub Actions CI), затем сам устанавливает кит (`.opencode/`), генерирует `AGENTS.md` с уже заполненными стеком и `Project map` и записывает стартовые доки проекта. Доступны `--profile full|core` и `--template react-vite`.
+
+### Кит в существующий проект
+
+```bash
+# из корня репозитория my-ai-setup; target может быть существующим проектом или путём под новый
 node bin/ai-kit.mjs init /path/to/project
 
 # компактный профиль для большинства проектов: 12 базовых скиллов и 9 команд
@@ -23,13 +42,18 @@ node bin/ai-kit.mjs init /path/to/project --profile core
 
 # полный набор (20 скиллов, 10 команд) — профиль по умолчанию
 node bin/ai-kit.mjs init /path/to/project --profile full
-
-# по желанию — команда ai-kit в PATH
-npm link
-ai-kit init ../my-app --profile core
 ```
 
 Профили помогают не раздувать каталог скиллов: `core` убирает специализированные и стековые скиллы (`design-to-code`, `forms-validation`, `error-handling-observability`, `quality-gates`, `codebase-audit`, `design-system`, `seo-and-i18n`, `nextjs-app-router`) и команду `/audit`. Позже можно расшириться: `ai-kit init <target> --profile full` добавит недостающие файлы, не ломая существующие. Профиль хранится в манифесте, `sync` его соблюдает.
+
+### Из исходников
+
+```bash
+git clone https://github.com/alisher134/my-ai-setup.git
+cd my-ai-setup
+npm test
+node bin/ai-kit.mjs create ../my-app
+```
 
 В проекте появится:
 
@@ -155,19 +179,21 @@ ai-kit doctor /path/to/project --strict   # exit 1 даже из-за преду
 ## Разработка
 
 ```bash
-npm test              # node --test: автопоиск tests/*.test.mjs
+npm test              # node --test "tests/*.test.mjs"
 node bin/ai-kit.mjs --help
 ```
 
 Структура репозитория:
 
 - `kit/` — то, что устанавливается в проекты (`AGENTS.md.template`, `profiles.json`, `.opencode/`).
+- `templates/react-vite/` — стартовый шаблон проекта (`project/` + стартовые `docs/`).
 - `lib/detect.mjs` — определение стека, пакетного менеджера и команд проверок.
 - `lib/render.mjs` — рендер `AGENTS.md` из шаблона и профиля проекта.
 - `lib/kit.mjs` — список файлов кита и хэши.
 - `lib/profiles.mjs` — профили установки (`full`/`core`).
 - `lib/agents.mjs` — обновление блока правил в `AGENTS.md` по маркерам.
 - `lib/doctor.mjs` — диагностика здоровья проекта (`ai-kit doctor`).
+- `lib/create.mjs` — генерация нового проекта из шаблона (`ai-kit create`).
 - `lib/install.mjs` — `init`/`sync`, манифест, политика конфликтов.
 - `bin/ai-kit.mjs` — CLI.
 - `CHANGELOG.md` — история версий кита.

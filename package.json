@@ -1,16 +1,48 @@
 {
   "name": "my-ai-setup",
-  "version": "0.6.0",
-  "private": true,
+  "version": "0.7.0",
+  "description": "Per-project AI coding kit and ready-to-run React starter for OpenCode",
+  "license": "MIT",
+  "author": "alisher134",
   "type": "module",
-  "description": "Per-project AI coding kit for OpenCode (React/TypeScript)",
   "bin": {
-    "ai-kit": "./bin/ai-kit.mjs"
+    "ai-kit": "./bin/ai-kit.mjs",
+    "my-ai-setup": "./bin/ai-kit.mjs"
   },
+  "files": [
+    "bin",
+    "lib",
+    "kit",
+    "templates",
+    "CHANGELOG.md",
+    "LICENSE",
+    "README.md"
+  ],
   "scripts": {
-    "test": "node --test"
+    "test": "node --test \"tests/*.test.mjs\"",
+    "prepublishOnly": "npm test"
   },
   "engines": {
     "node": ">=20"
+  },
+  "keywords": [
+    "opencode",
+    "ai",
+    "agent",
+    "skills",
+    "react",
+    "typescript",
+    "fsd",
+    "frontend",
+    "starter",
+    "cli"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alisher134/my-ai-setup.git"
+  },
+  "homepage": "https://github.com/alisher134/my-ai-setup#readme",
+  "bugs": {
+    "url": "https://github.com/alisher134/my-ai-setup/issues"
   }
 }

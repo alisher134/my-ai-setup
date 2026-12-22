@@ -219,3 +219,43 @@ test('doctor reports health, supports --json/--strict and rejects unrelated flag
   assert.equal(jsonOnInit.status, 1);
   assert.match(jsonOnInit.stderr, /only supported by doctor/);
 });
+
+test('create scaffolds a starter project and handles template/profile errors', (t) => {
+  const base = tmpDir(t, 'ai-kit-cli-');
+  const target = path.join(base, 'new-app');
+
+  const created = run(['create', target]);
+  assert.equal(created.status, 0, created.stderr);
+  assert.match(created.stdout, /AI project created/);
+  assert.match(created.stdout, /template: react-vite, profile: full/);
+  assert.match(created.stdout, /Next steps:/);
+  assert.ok(fs.existsSync(path.join(target, 'package.json')));
+  assert.ok(fs.existsSync(path.join(target, 'AGENTS.md')));
+  assert.ok(fs.existsSync(path.join(target, '.opencode/opencode.jsonc')));
+  assert.ok(fs.existsSync(path.join(target, 'src/app/entrypoint/main.tsx')));
+  assert.equal(
+    JSON.parse(fs.readFileSync(path.join(target, 'package.json'), 'utf8')).name,
+    'new-app',
+  );
+
+  const coreTarget = path.join(base, 'core-app');
+  const core = run(['create', coreTarget, '--profile', 'core', '--template=react-vite']);
+  assert.equal(core.status, 0, core.stderr);
+  assert.match(core.stdout, /profile: core/);
+  assert.equal(fs.existsSync(path.join(coreTarget, '.opencode/skills/nextjs-app-router')), false);
+
+  const occupied = path.join(base, 'occupied');
+  fs.mkdirSync(occupied);
+  fs.writeFileSync(path.join(occupied, 'keep.txt'), 'keep');
+  const nonEmpty = run(['create', occupied]);
+  assert.equal(nonEmpty.status, 1);
+  assert.match(nonEmpty.stderr, /not empty/i);
+
+  const badTemplate = run(['create', path.join(base, 'bad-template'), '--template', 'nope']);
+  assert.equal(badTemplate.status, 1);
+  assert.match(badTemplate.stderr, /Unknown template "nope".*react-vite/i);
+
+  const templateOnInit = run(['init', target, '--template', 'react-vite']);
+  assert.equal(templateOnInit.status, 1);
+  assert.match(templateOnInit.stderr, /--template is only supported by create/);
+});
