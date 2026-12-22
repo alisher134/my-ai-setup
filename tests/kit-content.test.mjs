@@ -19,8 +19,30 @@ const SKILLS = [
   'design-to-code',
   'readability-first',
   'fsd-architecture',
+  'testing-strategy',
+  'type-safety',
+  'frontend-security',
+  'state-and-data',
+  'forms-validation',
+  'error-handling-observability',
+  'quality-gates',
+  'codebase-audit',
+  'design-system',
+  'seo-and-i18n',
+  'nextjs-app-router',
 ];
-const COMMANDS = ['spec', 'review', 'fix', 'a11y', 'perf', 'pr', 'retro'];
+const COMMANDS = [
+  'spec',
+  'review',
+  'fix',
+  'test',
+  'security',
+  'a11y',
+  'perf',
+  'pr',
+  'retro',
+  'audit',
+];
 const DOCS = [
   'architecture.md',
   'conventions.md',

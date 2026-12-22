@@ -9,7 +9,7 @@
 - **`AGENTS.md` в корне проекта** — генерируется из фактов репозитория: стек, пакетный менеджер, готовые команды проверок, правила работы, ссылки на доки и чек-листы.
 - **Контекст проекта в `.opencode/docs/`** — архитектура, конвенции, дизайн-система, тестирование, ADR, Definition of Done и чек-лист фронтенд-ревью. Не конфликтует с обычной папкой `docs/` проекта.
 - **Ревьюер в чистом контексте** — read-only субагент `reviewer` с собственной моделью (можно из другого семейства) и `/review`.
-- **Повторяемые сценарии** — `/spec`, `/review`, `/fix`, `/a11y`, `/perf`, `/pr`, `/retro` + 9 скиллов под React-задачи.
+- **Повторяемые сценарии** — 10 команд (`/spec`, `/review`, `/fix`, `/test`, `/security`, `/a11y`, `/perf`, `/pr`, `/retro`, `/audit`) + 20 скиллов под React-задачи.
 - **CLI без зависимостей** — `ai-kit init` / `ai-kit sync` с манифестом и защитой локальных правок.
 
 ## Быстрый старт
@@ -32,8 +32,8 @@ ai-kit init ../my-app
     ├── opencode.jsonc               # проектный конфиг OpenCode (минимальный и переносимый)
     ├── .ai-kit-manifest.json        # манифест кита: версия и хэши файлов
     ├── agents/reviewer.md           # read-only ревьюер (субагент)
-    ├── commands/                    # /spec /review /fix /a11y /perf /pr /retro
-    ├── skills/                      # frontend-feature, react-component, bugfix, code-review, a11y-audit, perf-audit, design-to-code, readability-first, fsd-architecture
+    ├── commands/                    # /spec /review /fix /test /security /a11y /perf /pr /retro /audit
+    ├── skills/                      # 20 скиллов, см. раздел «Скиллы» ниже
     └── docs/                        # architecture, conventions, design-system, testing, decisions, checklists
 ```
 
@@ -51,10 +51,13 @@ ai-kit init ../my-app
 | `/spec <задача>` | В агенте `plan`: спека с целью, scope, acceptance criteria, UI-состояниями, контрактами, планом и тестами |
 | `/review [scope]` | Запускает read-only субагента `reviewer` в чистом контексте; находки по severity с `file:line` |
 | `/fix <баг>` | Воспроизведение → root cause → падающий регресс-тест → минимальный фикс → проверки |
+| `/test <цель>` | Тесты по `testing-strategy`: выбрать уровень, покрыть поведение и edge-кейсы, прогнать проверки |
+| `/security <цель>` | Аудит безопасности по `frontend-security`: XSS, ссылки/редиректы, секреты, токены, third-party, PII |
 | `/a11y <цель>` | Аудит доступности (семантика, клавиатура, фокус, формы, ARIA, контраст) и исправления |
 | `/perf <цель>` | Замеры до/после, поиск узкого места, точечный фикс |
 | `/pr` | Прогон проверок из `AGENTS.md`, self-review дифа, черновик описания PR |
 | `/retro` | Разбор сессии: что повторно правил агент → конкретные правки в правила, доки, тесты |
+| `/audit [scope]` | Read-only аудит проекта (`plan`-агент) по `codebase-audit`: отчёт P0–P3 с доказательствами и планом |
 
 ## Скиллы
 
@@ -67,6 +70,17 @@ ai-kit init ../my-app
 - `design-to-code` — макет (Pencil/Figma/скриншот) → токены → компоненты → состояния → визуальная сверка.
 - `readability-first` — читаемый код и мощная архитектура: осмысленные имена, ранние возвраты, разделение UI / бизнес-логики / данных / состояния / утилит, один смысл на файл, адаптация к существующим конвенциям, инкрементальный рефакторинг и обязательный self-review. Референсы: принципы, React-паттерны, рефакторинг легаси, примеры «плохо → хорошо».
 - `fsd-architecture` — Feature-Sliced Design v2.1: слои `app → pages → widgets → features → entities → shared`, слайсы, сегменты `ui/api/model/lib/config`, правило импортов, публичный API через `index.ts` без `export *`, стратегии cross-imports и `@x`, инкрементальная миграция. **Обязателен только вместе с `readability-first`**: FSD задаёт, где лежит код и какие импорты разрешены, `readability-first` — как этот код написан внутри модуля; в скилле есть таблица соответствия и правила разрешения кажущихся конфликтов.
+- `testing-strategy` — тесты по уровням (unit → hook → component → page → e2e), поведенческие тесты через RTL, MSW для сети, Playwright для критических сценариев, фабрики данных, детерминизм и борьба с флаки, regression-test-first. Референс: рецепты и настройка Vitest/RTL/MSW/Playwright.
+- `type-safety` — типы как контракт: без `any`/`as`/`@ts-ignore`, discriminated unions для состояний, exhaustive-проверки, валидация внешних данных (Zod/Valibot) на границах API/env/storage/URL, типизированные хуки, компоненты и ошибки, безопасное ужесточение tsconfig. Референс: TypeScript-паттерны.
+- `frontend-security` — XSS и санитизация, безопасные URL и редиректы, секреты и публичные env (`VITE_*`/`NEXT_PUBLIC_*`), хранение токенов, авторизация только на сервере, CSRF/CORS, third-party/iframe, загрузки файлов, зависимости, заголовки безопасности, PII в логах. Референс: чек-лист и безопасные паттерны.
+- `state-and-data` — где живёт состояние (server / URL / form / local / global / derived), query-слой, кеш и инвалидация, гонки и отмена, optimistic updates с rollback, URL-фильтры, границы context/store, привязка к FSD `model/` и `api/`. Референс: паттерны данных и состояния.
+- `forms-validation` — схемы как источник истины, валидация и тайминг, маппинг серверных ошибок, submit/pending/двойная отправка, доступность полей и error summary, динамические поля, multi-step мастера, черновики. Референс: рецепты форм.
+- `error-handling-observability` — классификация ошибок, error boundaries и fallback UI, typed `ApiError`, безопасные retry с backoff, отмена запросов, error tracking без PII, typed analytics-события, feature flags и graceful degradation. Референс: паттерны ошибок и наблюдаемости.
+- `quality-gates` — скрипты проверок, строгий TypeScript, линтер/форматтер, pre-commit, CI с frozen lockfile и раздельными гейтами, e2e/a11y/bundle-бюджеты, Dependabot/Renovate и безопасные обновления зависимостей. Референс: CI и тулинг.
+- `codebase-audit` — аудит существующего проекта: baseline-команды, инвентаризация, оценка по всем измерениям, приоритизация P0–P3 с `file:line` и доказательствами, quick wins и фазированный план. Референс: шаблон отчёта и чек-листы.
+- `design-system` — токены и темы, API примитивов (`variant`/`size`, композиция вместо boolean-взрыва), доступность внутри примитивов, Storybook-истории и visual regression, версионирование и депрекация. Референс: гайдлайны компонентов.
+- `seo-and-i18n` — SEO публичных страниц (crawlability, title/description/canonical/OG, sitemap/robots, JSON-LD, hreflang, noindex-гигиена) и i18n (локальные маршруты, каталоги сообщений, ICU-плюрализация, `Intl`-форматирование, RTL, локализованные метаданные). Референс: SEO/i18n-паттерны.
+- `nextjs-app-router` — границы Server/Client Components, `'use client'` на минимальных листьях, загрузка и кеширование данных, Server Actions с валидацией и авторизацией, Route Handlers, `loading`/`error`/`not-found`, metadata, streaming, изображения/шрифты и совместимая с FSD раскладка. Референс: паттерны App Router.
 
 ## Модели и OpenCode Go (опционально, на проект)
 

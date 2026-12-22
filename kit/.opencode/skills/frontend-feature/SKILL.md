@@ -37,12 +37,14 @@ For multi-file or ambiguous work, wait for approval of the spec/plan before edit
 - Types and contracts first, then data/state, then UI, then integration.
 - Follow the `readability-first` skill: expressive names, small focused functions, guard clauses, and UI kept separate from business logic and data access.
 - If the project uses Feature-Sliced Design, apply the `fsd-architecture` skill when choosing where files live and which imports are allowed.
+- For state/data, forms, types or security-sensitive work, use the matching kit skill (`state-and-data`, `forms-validation`, `type-safety`, `frontend-security`, `error-handling-observability`).
 - Keep business logic out of presentational components; keep components focused.
 - Handle every state from the spec in the UI, not just the happy path.
 - No `any`, no silent `catch`, no mock data left in production paths, no commented-out code.
 
 ## 5. Test
 
+- Follow the `testing-strategy` skill for test level, style and tooling.
 - Test user-visible behavior and edge cases, not implementation details.
 - Cover loading, empty, error and success where the project's test setup allows it.
 - Add an e2e test only for critical flows and only if the project already uses e2e tests.

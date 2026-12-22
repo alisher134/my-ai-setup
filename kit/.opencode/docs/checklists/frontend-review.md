@@ -52,6 +52,17 @@ Reference for `/review`, the `reviewer` subagent and self-review. Not every item
 - [ ] API types match actual request and response contracts; error shapes handled.
 - [ ] No XSS sinks with untrusted content; URLs validated; no secrets in client code.
 - [ ] Authorization not enforced only in the UI.
+- [ ] External data (API responses, storage, env, URL params) is validated at the boundary; state modeled with discriminated unions instead of loose booleans.
+- [ ] Redirect targets and links are validated; third-party embeds trusted; logs/trackers contain no tokens or PII.
+
+## Data, state, forms and errors
+
+- [ ] Server state comes from the query layer/loaders; derived values are computed, not synced by effects; no duplicated sources of truth.
+- [ ] Loading, empty, error, refreshing and race/cancellation states are handled explicitly.
+- [ ] Shareable filters, tabs and pagination live in the URL; global store/context only for genuinely shared state.
+- [ ] Forms use a schema as the source of truth, keep values on failure, map server errors, prevent double submit, and are keyboard/screen-reader accessible.
+- [ ] Errors are typed and normalized; no silent `catch`; user messages are safe and actionable; trackers/analytics respect PII.
+- [ ] Effects only synchronize with external systems; events are handled in event handlers.
 
 ## Readability and boundaries
 

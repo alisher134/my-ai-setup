@@ -43,6 +43,7 @@ Read only what is relevant to the task:
 - Read the relevant code and docs first; follow existing patterns and naming.
 - For any code you write, refactor or review, load and follow the `readability-first` skill: readable top-to-bottom files, clear responsibility boundaries, explicit names, no unnecessary abstraction.
 - If the project follows Feature-Sliced Design (layers `app`, `pages`, `widgets`, `features`, `entities`, `shared`), also load and follow the `fsd-architecture` skill. FSD rules and `readability-first` are mandatory together.
+- Apply the dedicated skill for the task: `testing-strategy` (tests), `type-safety` (types and contracts), `frontend-security` (security-sensitive work), `state-and-data` (state and data fetching), `forms-validation` (forms), `error-handling-observability` (errors, logging, analytics), `quality-gates` (tooling, CI, dependencies), `codebase-audit` (whole-project assessments), `design-system` (shared UI kit), `seo-and-i18n` (public and multilingual pages), `nextjs-app-router` (Next.js App Router projects).
 - For multi-file or ambiguous work, write a short spec and plan first (`/spec`) and wait for approval.
 - Ask before adding dependencies, changing public APIs, or refactoring outside the task scope.
 - Behavior changes need tests. UI work must cover loading, empty, error and edge states.
@@ -58,7 +59,10 @@ Read only what is relevant to the task:
 - `/spec <task>` — turn a request into a concrete specification
 - `/review` — review current changes in a fresh context
 - `/fix <bug>` — reproduce and fix a bug with a regression test
+- `/test <target>` — write or improve tests for a feature, bug or file
+- `/security <target>` — frontend security audit of a page, feature or diff
 - `/a11y <target>` — accessibility audit
 - `/perf <target>` — performance audit
 - `/pr` — pre-PR checks and description
 - `/retro` — turn session lessons into rules or tests
+- `/audit [scope]` — read-only codebase audit with a prioritized report
