@@ -1,0 +1,16 @@
+{
+  "name": "my-ai-setup",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Per-project AI coding kit for OpenCode (React/TypeScript)",
+  "bin": {
+    "ai-kit": "./bin/ai-kit.mjs"
+  },
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
