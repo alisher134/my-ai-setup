@@ -1,0 +1,21 @@
+{
+  "full": {
+    "description": "All kit skills and commands.",
+    "excludeSkills": [],
+    "excludeCommands": []
+  },
+  "core": {
+    "description": "Core workflow and quality skills for most React/TypeScript projects. Specialist and stack-specific skills are omitted to keep the model skill catalog small.",
+    "excludeSkills": [
+      "design-to-code",
+      "forms-validation",
+      "error-handling-observability",
+      "quality-gates",
+      "codebase-audit",
+      "design-system",
+      "seo-and-i18n",
+      "nextjs-app-router"
+    ],
+    "excludeCommands": ["audit"]
+  }
+}

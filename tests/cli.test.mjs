@@ -141,3 +141,48 @@ test('unknown command prints usage and exits 1', () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /Usage/i);
 });
+
+test('init supports --profile core and rejects unknown profiles', (t) => {
+  const target = tmpDir(t, 'ai-kit-cli-');
+  const result = run(['init', target, '--profile', 'core']);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /profile: core/);
+  assert.ok(fs.existsSync(path.join(target, '.opencode/skills/readability-first/SKILL.md')));
+  assert.equal(fs.existsSync(path.join(target, '.opencode/skills/nextjs-app-router/SKILL.md')), false);
+  assert.equal(
+    JSON.parse(fs.readFileSync(path.join(target, '.opencode/.ai-kit-manifest.json'), 'utf8')).profile,
+    'core',
+  );
+
+  const badTarget = path.join(tmpDir(t, 'ai-kit-cli-'), 'bad');
+  const bad = run(['init', badTarget, '--profile', 'bogus']);
+  assert.equal(bad.status, 1);
+  assert.match(bad.stderr, /Unknown profile "bogus"/);
+  assert.equal(fs.existsSync(badTarget), false);
+});
+
+test('sync rejects --profile and supports --refresh-agents', (t) => {
+  const target = tmpDir(t, 'ai-kit-cli-');
+  assert.equal(run(['init', target]).status, 0);
+
+  const profileOnSync = run(['sync', target, '--profile', 'core']);
+  assert.equal(profileOnSync.status, 1);
+  assert.match(profileOnSync.stderr, /only supported by init/i);
+
+  const agentsPath = path.join(target, 'AGENTS.md');
+  const original = fs.readFileSync(agentsPath, 'utf8');
+  const brokenRules = original.replace(
+    '- Read the relevant code and docs first; follow existing patterns and naming.\n',
+    '',
+  );
+  assert.notEqual(brokenRules, original);
+  fs.writeFileSync(agentsPath, `${brokenRules}\n## My notes\n\nKeep me.\n`);
+
+  const refreshed = run(['sync', target, '--refresh-agents']);
+  assert.equal(refreshed.status, 0, refreshed.stderr);
+  assert.match(refreshed.stdout, /AGENTS\.md rules block/);
+  const agents = fs.readFileSync(agentsPath, 'utf8');
+  assert.match(agents, /- Read the relevant code and docs first; follow existing patterns and naming\./);
+  assert.match(agents, /Keep me\./);
+});

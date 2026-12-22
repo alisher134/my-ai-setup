@@ -18,10 +18,18 @@
 # из корня my-ai-setup; target может быть существующим проектом или путём под новый
 node bin/ai-kit.mjs init /path/to/project
 
+# компактный профиль для большинства проектов: 12 базовых скиллов и 9 команд
+node bin/ai-kit.mjs init /path/to/project --profile core
+
+# полный набор (20 скиллов, 10 команд) — профиль по умолчанию
+node bin/ai-kit.mjs init /path/to/project --profile full
+
 # по желанию — команда ai-kit в PATH
 npm link
-ai-kit init ../my-app
+ai-kit init ../my-app --profile core
 ```
+
+Профили помогают не раздувать каталог скиллов: `core` убирает специализированные и стековые скиллы (`design-to-code`, `forms-validation`, `error-handling-observability`, `quality-gates`, `codebase-audit`, `design-system`, `seo-and-i18n`, `nextjs-app-router`) и команду `/audit`. Позже можно расшириться: `ai-kit init <target> --profile full` добавит недостающие файлы, не ломая существующие. Профиль хранится в манифесте, `sync` его соблюдает.
 
 В проекте появится:
 
@@ -120,14 +128,17 @@ ai-kit init ../my-app
 
 ```bash
 ai-kit sync /path/to/project
+ai-kit sync /path/to/project --refresh-agents   # обновить только блок правил кита в AGENTS.md
 ```
 
 Правила:
 
 - `AGENTS.md` принадлежит проекту: `sync` и `init --force` его **никогда не перезаписывают**.
+- `sync --refresh-agents` обновляет только блок между маркерами `<!-- ai-kit:rules:start -->` / `<!-- ai-kit:rules:end -->` из свежего шаблона; `Project map`, команды и пометки проекта вне маркеров сохраняются. Если маркеров нет — команда честно попросит смержить шаблон вручную.
 - Файл под `.opencode/`, который не менялся локально с прошлого sync, обновляется до новой версии кита.
 - Файл, изменённый локально, получает статус `conflict`, остаётся нетронутым, команда выходит с кодом `1`. Осознанно перезаписать — `ai-kit sync <target> --force`.
 - Удалённый в проекте файл кита восстанавливается; файл, убранный из кита, из манифеста исчезает, но на диске остаётся.
+- Профиль (`full`/`core`) фиксируется в манифесте; `sync` обновляет только файлы выбранного профиля. Сменить профиль — `ai-kit init <target> --profile <name>` (недостающие файлы добавятся, существующие не пострадают).
 - Без манифеста `sync` подскажет сначала выполнить `init`.
 
 ## Разработка
@@ -139,12 +150,15 @@ node bin/ai-kit.mjs --help
 
 Структура репозитория:
 
-- `kit/` — то, что устанавливается в проекты (`AGENTS.md.template`, `.opencode/`).
+- `kit/` — то, что устанавливается в проекты (`AGENTS.md.template`, `profiles.json`, `.opencode/`).
 - `lib/detect.mjs` — определение стека, пакетного менеджера и команд проверок.
 - `lib/render.mjs` — рендер `AGENTS.md` из шаблона и профиля проекта.
 - `lib/kit.mjs` — список файлов кита и хэши.
+- `lib/profiles.mjs` — профили установки (`full`/`core`).
+- `lib/agents.mjs` — обновление блока правил в `AGENTS.md` по маркерам.
 - `lib/install.mjs` — `init`/`sync`, манифест, политика конфликтов.
 - `bin/ai-kit.mjs` — CLI.
+- `CHANGELOG.md` — история версий кита.
 - `docs/superpowers/` — дизайн-док и план реализации.
 
 ## Принципы качества

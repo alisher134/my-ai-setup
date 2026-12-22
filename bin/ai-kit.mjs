@@ -2,31 +2,57 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { refreshAgentsRules } from '../lib/agents.mjs';
 import { initProject, syncProject } from '../lib/install.mjs';
 
 const USAGE = `Usage:
-  ai-kit init <target-dir> [--force]   Install the AI kit into a project
-  ai-kit sync <target-dir> [--force]   Update kit-managed files in a project
-  ai-kit --help                        Show this help
+  ai-kit init <target-dir> [--profile full|core] [--force]   Install the AI kit into a project
+  ai-kit sync <target-dir> [--force] [--refresh-agents]      Update kit-managed files in a project
+  ai-kit --help                                              Show this help
 
-AGENTS.md is created once at init and is never overwritten afterwards.
+Profiles:
+  full  (default) every skill and command
+  core  12 core skills and 9 commands for most projects
+
+AGENTS.md is created once at init and is never overwritten by sync.
+--refresh-agents updates only the kit rules block in AGENTS.md between the
+ai-kit markers, preserving project-specific edits outside the block.
 --force overwrites locally modified kit files under .opencode/.`;
 
 function parseArgs(argv) {
   const flags = new Set();
   const positionals = [];
-  for (const arg of argv) {
+  let profile;
+
+  for (let index = 0; index < argv.length; index += 1) {
+    const arg = argv[index];
     if (arg === '--help' || arg === '-h') flags.add('help');
     else if (arg === '--force') flags.add('force');
-    else if (arg.startsWith('-')) throw new Error(`Unknown option: ${arg}`);
-    else positionals.push(arg);
+    else if (arg === '--refresh-agents') flags.add('refresh-agents');
+    else if (arg === '--profile') {
+      const value = argv[index + 1];
+      if (!value || value.startsWith('-')) {
+        throw new Error('Option --profile requires a value.');
+      }
+      profile = value;
+      index += 1;
+    } else if (arg.startsWith('--profile=')) {
+      const value = arg.slice('--profile='.length);
+      if (!value) throw new Error('Option --profile requires a value.');
+      profile = value;
+    } else if (arg.startsWith('-')) {
+      throw new Error(`Unknown option: ${arg}`);
+    } else {
+      positionals.push(arg);
+    }
   }
-  return { flags, positionals };
+
+  return { flags, positionals, profile };
 }
 
 function printResult(command, result) {
   const verb = command === 'init' ? 'initialized in' : 'synced in';
-  console.log(`AI kit ${verb} ${result.targetDir}\n`);
+  console.log(`AI kit ${verb} ${result.targetDir} (profile: ${result.profile})\n`);
 
   if (command === 'init') {
     const label = result.agents === 'created' ? 'created' : 'kept';
@@ -63,7 +89,7 @@ function main() {
     return;
   }
 
-  const { flags, positionals } = parsed;
+  const { flags, positionals, profile } = parsed;
 
   if (flags.has('help')) {
     console.log(USAGE);
@@ -89,6 +115,20 @@ function main() {
     return;
   }
 
+  if (command === 'sync' && profile !== undefined) {
+    console.error(
+      'Error: --profile is only supported by init. Use "ai-kit init <target> --profile <name>" to install or switch profiles.',
+    );
+    process.exitCode = 1;
+    return;
+  }
+
+  if (command === 'init' && flags.has('refresh-agents')) {
+    console.error('Error: --refresh-agents is only supported by sync.');
+    process.exitCode = 1;
+    return;
+  }
+
   const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const version = JSON.parse(
     fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'),
@@ -100,7 +140,7 @@ function main() {
   try {
     result =
       command === 'init'
-        ? initProject({ targetDir: target, kitDir, version, force })
+        ? initProject({ targetDir: target, kitDir, version, force, profile })
         : syncProject({ targetDir: target, kitDir, version, force });
   } catch (error) {
     console.error(`Error: ${error.message}`);
@@ -110,6 +150,20 @@ function main() {
 
   printResult(command, result);
   if (result.conflicts.length > 0) process.exitCode = 1;
+
+  if (command === 'sync' && flags.has('refresh-agents')) {
+    try {
+      const refreshed = refreshAgentsRules({
+        targetDir: result.targetDir,
+        kitDir,
+      });
+      const status = refreshed.updated ? 'updated' : 'unchanged';
+      console.log(`\n  ${status.padEnd(11)} AGENTS.md rules block`);
+    } catch (error) {
+      console.error(`Error: ${error.message}`);
+      process.exitCode = 1;
+    }
+  }
 }
 
 main();

@@ -1,0 +1,33 @@
+# Changelog
+
+## 0.5.0 — 2026-12-22
+
+- Added install profiles: `full` (default, all 20 skills and 10 commands) and `core` (12 core skills, 9 commands) to keep the per-step skill catalog small on most projects. The chosen profile is stored in `.opencode/.ai-kit-manifest.json` and respected by `sync`.
+- Added `sync --refresh-agents`: updates only the kit rules block in `AGENTS.md` between `<!-- ai-kit:rules:start -->` and `<!-- ai-kit:rules:end -->`, preserving project edits outside the block.
+- Added `lib/profiles.mjs`, `lib/agents.mjs`, `kit/profiles.json` and tests (53 total).
+- README updated: profiles, AGENTS.md refresh workflow, changed repository structure.
+
+## 0.4.0 — 2026-12-22
+
+- Added 11 frontend engineering skills: `testing-strategy`, `type-safety`, `frontend-security`, `state-and-data`, `forms-validation`, `error-handling-observability`, `quality-gates`, `codebase-audit`, `design-system`, `seo-and-i18n`, `nextjs-app-router` — each with a reference file.
+- Added commands `/test`, `/security`, `/audit`.
+- Integrated the new skills into `AGENTS.md.template`, `frontend-feature`, `code-review`, `reviewer` and `frontend-review.md`.
+- Kit total: 20 skills, 10 commands.
+
+## 0.3.0 — 2026-12-22
+
+- Added `fsd-architecture` skill (Feature-Sliced Design v2.1) with mandatory pairing to `readability-first`: layer import rule, slices/segments, public API, cross-imports and `@x`, incremental migration, mapping of readability-first boundaries to FSD segments.
+- Added FSD rules to `AGENTS.md.template`, `frontend-feature`, `react-component`, `code-review`, `reviewer` and `frontend-review.md`.
+
+## 0.2.0 — 2026-12-22
+
+- Added `readability-first` skill with references: engineering principles, React patterns, refactoring existing code, bad/good examples and a full before/after case study.
+- Wired `readability-first` into `AGENTS.md.template`, feature/component/review skills, `reviewer` and `frontend-review.md`.
+
+## 0.1.1 — 2026-12-22
+
+- TypeScript typecheck fallback for solution-style `tsconfig` (`files: []` + `references`) now uses `npx tsc -b` instead of the ineffective `npx tsc --noEmit`.
+
+## 0.1.0 — 2026-12-22
+
+- Initial per-project kit: `init`/`sync` CLI with hashed manifest and conflict handling, generated `AGENTS.md` from detected stack, `reviewer` subagent, commands `/spec`, `/review`, `/fix`, `/a11y`, `/perf`, `/pr`, `/retro`, skills `frontend-feature`, `react-component`, `bugfix`, `code-review`, `a11y-audit`, `perf-audit`, `design-to-code`, docs templates and checklists.
