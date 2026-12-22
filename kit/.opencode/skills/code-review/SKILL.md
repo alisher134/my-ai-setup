@@ -38,3 +38,12 @@ Use `.opencode/docs/checklists/frontend-review.md` as the detailed checklist. Co
 - Format each finding: `[Severity] path:line — problem. Why it matters / how it triggers. Suggested direction.`
 - Keep suggested fixes directional; do not rewrite the author's code in the review.
 - If everything is clean, say "No findings" and list residual risks or what you could not verify.
+
+## 5. Responding to review findings
+
+When you receive findings from a human or the `reviewer` subagent, follow [Handling review feedback](references/review-feedback.md):
+
+- Verify each finding against the code and requirements before changing anything; do not blindly agree or implement.
+- Fix confirmed Blocker/Major issues with a failing regression test first, then the smallest fix.
+- Push back with evidence on incorrect findings or product trade-offs; ask the user when the decision is theirs.
+- After fixes, re-run the relevant checks and re-request verification review when the workflow requires it; report fixed vs deferred items briefly.

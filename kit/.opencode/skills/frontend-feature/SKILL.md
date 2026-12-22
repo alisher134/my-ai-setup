@@ -58,7 +58,8 @@ For multi-file or ambiguous work, wait for approval of the spec/plan before edit
 ## 7. Independent review
 
 - For every non-trivial feature or change, launch the `reviewer` subagent in a fresh context (or run `/review`) after local checks pass.
-- Fix every Blocker and Major finding, re-run the relevant checks, and summarize the review outcome plus any deferred Minor findings in the final report.
+- Verify each finding against the code and requirements before changing it: fix confirmed Blocker/Major issues with tests, push back with evidence on incorrect findings (see the `code-review` skill's review-feedback guidance), and ask the user when a product decision is needed.
+- Re-run the relevant checks after fixes and summarize the review outcome plus any deferred Minor findings in the final report.
 
 ## 8. Report
 

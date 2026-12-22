@@ -51,7 +51,7 @@ Read only what is relevant to the task:
 - Accessibility is part of "done": semantic markup, keyboard access, visible focus, labels.
 - Never leave placeholders, mock data, debug logs or disabled checks in delivered code.
 - Before saying "done", run the checks above and report exactly what you ran and what you could not verify.
-- For every non-trivial change (feature, bug fix, refactor), run the `reviewer` subagent in a fresh context (or `/review`) after local checks pass, fix Blocker/Major findings, and mention the review outcome in the final report.
+- For every non-trivial change (feature, bug fix, refactor), run the `reviewer` subagent in a fresh context (or `/review`) after local checks pass. Treat findings as claims to verify: fix confirmed Blocker/Major findings with tests, push back with evidence on findings that are wrong, and mention the review outcome in the final report.
 - Keep diffs small and focused; do not rewrite unrelated code.
 - Do not edit files under `.opencode/` unless the task is to change the AI setup itself.
 - Update docs and this file when durable project facts change.

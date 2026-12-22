@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 — 2026-12-23
+
+- Targeted transfer of two process ideas into the kit:
+  - **Systematic debugging** (`bugfix/references/systematic-debugging.md`): root-cause-before-fix rule, reproduce/minimize, working-vs-broken comparison, one-hypothesis testing, React-specific leads, defense-in-depth, stop rule after three failed fixes; wired into `bugfix`, `/fix` and the `reviewer` workflow.
+  - **Handling review feedback** (`code-review/references/review-feedback.md`): verify findings against code/requirements before editing, regression test first for confirmed bugs, push back with evidence, avoid performative agreement/scope creep, close the loop with fixed/deferred summary; wired into `code-review`, `frontend-feature`, `AGENTS.md.template` and `reviewer` workflow.
+- Tests: 69 total.
+
 ## 0.8.0 — 2026-12-22
 
 - Quality-first workflow: after every non-trivial change the agent must run the `reviewer` subagent in a fresh context (or `/review`), fix Blocker/Major findings, and report the review outcome — added to `AGENTS.md.template`, `frontend-feature`, `bugfix` and `readability-first`.
