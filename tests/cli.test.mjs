@@ -99,6 +99,43 @@ test('sync succeeds after init, and init --force overwrites kit files but not AG
   );
 });
 
+test('sync reports a locally modified file as a conflict, exits 1, and --force overwrites it', (t) => {
+  const target = tmpDir(t, 'ai-kit-cli-');
+  assert.equal(run(['init', target]).status, 0);
+
+  const rel = '.opencode/commands/pr.md';
+  const kitText = fs.readFileSync(path.join(repoRoot, 'kit', rel), 'utf8');
+  fs.appendFileSync(path.join(target, rel), '\nlocal tweak\n');
+
+  const conflicted = run(['sync', target]);
+  const output = conflicted.stdout + conflicted.stderr;
+  assert.equal(conflicted.status, 1);
+  assert.match(output, /\.opencode\/commands\/pr\.md/);
+  assert.match(output, /conflict/i);
+  assert.ok(
+    fs.readFileSync(path.join(target, rel), 'utf8').endsWith('\nlocal tweak\n'),
+  );
+
+  const forced = run(['sync', '--force', target]);
+  assert.equal(forced.status, 0, forced.stderr);
+  assert.match(forced.stdout, /overwritten/);
+  assert.equal(fs.readFileSync(path.join(target, rel), 'utf8'), kitText);
+});
+
+test('rejects unknown options and extra positional arguments', (t) => {
+  const target = tmpDir(t, 'ai-kit-cli-');
+
+  const badOption = run(['init', target, '--nope']);
+  assert.equal(badOption.status, 1);
+  assert.match(badOption.stderr, /Unknown option: --nope/);
+  assert.equal(fs.existsSync(path.join(target, 'AGENTS.md')), false);
+
+  const extraArg = run(['init', target, 'extra']);
+  assert.equal(extraArg.status, 1);
+  assert.match(extraArg.stderr, /Usage/i);
+  assert.equal(fs.existsSync(path.join(target, 'AGENTS.md')), false);
+});
+
 test('unknown command prints usage and exits 1', () => {
   const result = run(['nope']);
   assert.equal(result.status, 1);

@@ -261,6 +261,35 @@ test('sync and init reject a missing or corrupted manifest', (t) => {
     () => syncProject({ targetDir: corrupt, kitDir: realKit, version: '0.1.0' }),
     /manifest/i,
   );
+
+  const badShapes = [
+    { files: {} },
+    { kit: 'other', kitVersion: '1', files: {} },
+    { kit: 'my-ai-setup', files: {} },
+    { kit: 'my-ai-setup', kitVersion: '1', files: { '.opencode/opencode.jsonc': 'not-a-hash' } },
+    { kit: 'my-ai-setup', kitVersion: '1', files: { '.opencode/opencode.jsonc': 'a'.repeat(63) } },
+  ];
+  for (const bad of badShapes) {
+    fs.writeFileSync(path.join(corrupt, MANIFEST_PATH), JSON.stringify(bad));
+    assert.throws(
+      () => syncProject({ targetDir: corrupt, kitDir: realKit, version: '0.1.0' }),
+      /manifest/i,
+      JSON.stringify(bad),
+    );
+  }
+});
+
+test('init renders AGENTS.md before writing kit files, so a broken template leaves no partial install', (t) => {
+  const kit = copyKit(t);
+  fs.writeFileSync(path.join(kit, 'AGENTS.md.template'), '# {{PROJECT_NAME}}\n{{BROKEN}}\n');
+  const target = tmpDir(t, 'ai-kit-target-');
+
+  assert.throws(
+    () => initProject({ targetDir: target, kitDir: kit, version: '0.1.0' }),
+    /BROKEN/,
+  );
+  assert.equal(fs.existsSync(path.join(target, 'AGENTS.md')), false);
+  assert.equal(fs.existsSync(path.join(target, '.opencode')), false);
 });
 
 test('sync never overwrites the project-owned AGENTS.md', (t) => {

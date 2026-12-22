@@ -116,16 +116,90 @@ test('commands exist with descriptions and expected agent settings', () => {
   assert.match(reviewFm, /^subagent:\s*true$/m);
 });
 
+function listField(fm, field) {
+  const lines = fm.split(/\r?\n/);
+  const start = lines.findIndex((line) => line === `${field}:`);
+  assert.notEqual(start, -1, `missing ${field}:`);
+  const items = [];
+  for (const line of lines.slice(start + 1)) {
+    if (line.trim() === '') continue;
+    if (!line.startsWith(' ')) break;
+    if (line.startsWith('  - ')) {
+      items.push({});
+      const [key, ...rest] = line.slice(4).split(':');
+      items.at(-1)[key.trim()] = rest.join(':').trim().replace(/^['"]|['"]$/g, '');
+    } else if (line.startsWith('    ')) {
+      const [key, ...rest] = line.trim().split(':');
+      items.at(-1)[key.trim()] = rest.join(':').trim().replace(/^['"]|['"]$/g, '');
+    } else {
+      assert.fail(`unexpected ${field} indentation: ${JSON.stringify(line)}`);
+    }
+  }
+  return items;
+}
+
 test('reviewer agent is a read-only subagent', () => {
   const text = fs.readFileSync(path.join(ocDir, 'agents/reviewer.md'), 'utf8');
   const fm = frontmatter(text);
   assert.match(fm, /^description:\s*.+$/m);
   assert.match(fm, /^mode:\s*subagent$/m);
-  assert.match(fm, /action:\s*edit/);
-  assert.match(fm, /resource:\s*["']\*["']/);
-  assert.match(fm, /effect:\s*deny/);
+  assert.deepEqual(listField(fm, 'permissions'), [
+    { action: 'edit', resource: '*', effect: 'deny' },
+  ]);
   assert.match(text, /severity/i);
   assert.match(text, /file:line|file:line reference/i);
+});
+
+test('references between kit files resolve to existing skills, commands and docs', () => {
+  const template = readKit('AGENTS.md.template');
+  const commandFiles = fs
+    .readdirSync(path.join(ocDir, 'commands'))
+    .filter((file) => file.endsWith('.md'))
+    .map((file) => file.replace(/\.md$/, ''))
+    .sort();
+  assert.deepEqual(commandFiles, [...COMMANDS].sort());
+
+  const scanned = [
+    'AGENTS.md.template',
+    '.opencode/opencode.jsonc',
+    '.opencode/agents/reviewer.md',
+    ...COMMANDS.map((name) => `.opencode/commands/${name}.md`),
+    ...SKILLS.map((id) => `.opencode/skills/${id}/SKILL.md`),
+    ...DOCS.map((rel) => `.opencode/docs/${rel}`),
+  ];
+
+  const referencedSkills = new Set();
+  const referencedPaths = new Set();
+  for (const rel of scanned) {
+    const text = readKit(rel);
+    for (const match of text.matchAll(/`([a-z0-9]+(?:-[a-z0-9]+)*)`\s+skill/g)) {
+      referencedSkills.add(match[1]);
+    }
+    for (const match of text.matchAll(/`(\.opencode\/[A-Za-z0-9._/-]+)`/g)) {
+      referencedPaths.add(match[1]);
+    }
+  }
+
+  assert.ok(referencedSkills.size >= 4, 'expected commands to reference kit skills');
+  for (const id of referencedSkills) {
+    assert.ok(
+      fs.existsSync(path.join(ocDir, 'skills', id, 'SKILL.md')),
+      `missing referenced skill: ${id}`,
+    );
+  }
+
+  assert.ok(referencedPaths.size >= 5, 'expected docs paths to be referenced');
+  for (const rel of referencedPaths) {
+    assert.ok(
+      fs.existsSync(path.join(kitDir, rel.replace(/\/$/, ''))),
+      `missing referenced path: ${rel}`,
+    );
+  }
+
+  const listedCommands = [
+    ...template.matchAll(/^- `\/([a-z0-9-]+)[^`]*`/gm),
+  ].map((match) => match[1]);
+  assert.deepEqual([...new Set(listedCommands)].sort(), [...COMMANDS].sort());
 });
 
 test('opencode.jsonc is valid, minimal and portable', () => {
