@@ -1,0 +1,106 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const bin = path.join(repoRoot, 'bin/ai-kit.mjs');
+const kitFile = path.join(repoRoot, 'kit/.opencode/opencode.jsonc');
+
+function run(args) {
+  return spawnSync(process.execPath, [bin, ...args], {
+    encoding: 'utf8',
+    cwd: repoRoot,
+  });
+}
+
+function tmpDir(t, prefix) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), prefix));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+test('--help prints usage and exits 0', () => {
+  const help = run(['--help']);
+  assert.equal(help.status, 0);
+  assert.match(help.stdout, /init/);
+  assert.match(help.stdout, /sync/);
+
+  const noArgs = run([]);
+  assert.equal(noArgs.status, 1);
+  assert.match(noArgs.stderr, /Usage/i);
+});
+
+test('init installs into a new target directory', (t) => {
+  const base = tmpDir(t, 'ai-kit-cli-');
+  const target = path.join(base, 'new-app');
+
+  const result = run(['init', target]);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.ok(fs.existsSync(path.join(target, 'AGENTS.md')));
+  assert.ok(fs.existsSync(path.join(target, '.opencode/agents/reviewer.md')));
+  assert.ok(fs.existsSync(path.join(target, '.opencode/.ai-kit-manifest.json')));
+  assert.match(result.stdout, /AGENTS\.md/);
+  assert.match(result.stdout, /Summary: \d+ created/);
+});
+
+test('init exits 1 on conflicts and still installs the rest', (t) => {
+  const target = tmpDir(t, 'ai-kit-cli-');
+  fs.mkdirSync(path.join(target, '.opencode'), { recursive: true });
+  fs.writeFileSync(path.join(target, '.opencode/opencode.jsonc'), '{"custom":true}\n');
+
+  const result = run(['init', target]);
+  const output = result.stdout + result.stderr;
+
+  assert.equal(result.status, 1);
+  assert.match(output, /\.opencode\/opencode\.jsonc/);
+  assert.match(output, /conflict/i);
+  assert.ok(fs.existsSync(path.join(target, '.opencode/agents/reviewer.md')));
+  assert.equal(
+    fs.readFileSync(path.join(target, '.opencode/opencode.jsonc'), 'utf8'),
+    '{"custom":true}\n',
+  );
+});
+
+test('sync on a directory without a manifest explains what to do', (t) => {
+  const target = tmpDir(t, 'ai-kit-cli-');
+
+  const result = run(['sync', target]);
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr + result.stdout, /manifest/i);
+  assert.match(result.stderr + result.stdout, /init/i);
+});
+
+test('sync succeeds after init, and init --force overwrites kit files but not AGENTS.md', (t) => {
+  const target = tmpDir(t, 'ai-kit-cli-');
+  assert.equal(run(['init', target]).status, 0);
+
+  const synced = run(['sync', target]);
+  assert.equal(synced.status, 0, synced.stderr);
+  assert.match(synced.stdout, /unchanged/);
+  assert.match(synced.stdout, /Summary:/);
+
+  fs.writeFileSync(path.join(target, 'AGENTS.md'), '# mine\n');
+  fs.writeFileSync(path.join(target, '.opencode/opencode.jsonc'), '{"custom":true}\n');
+
+  const forced = run(['init', '--force', target]);
+  assert.equal(forced.status, 0, forced.stderr);
+  assert.match(forced.stdout, /overwritten/);
+  assert.match(forced.stdout, /AGENTS\.md/);
+  assert.equal(fs.readFileSync(path.join(target, 'AGENTS.md'), 'utf8'), '# mine\n');
+  assert.equal(
+    fs.readFileSync(path.join(target, '.opencode/opencode.jsonc'), 'utf8'),
+    fs.readFileSync(kitFile, 'utf8'),
+  );
+});
+
+test('unknown command prints usage and exits 1', () => {
+  const result = run(['nope']);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /Usage/i);
+});
