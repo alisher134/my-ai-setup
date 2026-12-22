@@ -142,6 +142,16 @@ ai-kit sync /path/to/project --refresh-agents   # обновить только 
 - `.opencode/docs/**` — проектные шаблоны: устанавливаются один раз при `init`, `sync` их не трогает и не считает конфликтами. Новые шаблоны доков можно добрать повторным `init` (существующие файлы не перезаписываются, статус `kept`).
 - Без манифеста `sync` подскажет сначала выполнить `init`.
 
+## Проверка здоровья проекта: `ai-kit doctor`
+
+```bash
+ai-kit doctor /path/to/project
+ai-kit doctor /path/to/project --json     # машиночитаемый отчёт
+ai-kit doctor /path/to/project --strict   # exit 1 даже из-за предупреждений
+```
+
+Доктор проверяет: манифест, актуальность версии кита, валидность профиля, целостность managed-файлов (пропавшие — `fail`, локально изменённые — `warn`), наличие `AGENTS.md`, актуальность блока правил и заполненность `Project map`, заполненность доков (`architecture`, `conventions`, `design-system`, `testing`), скрипты `typecheck`/`lint`/`test`/`build`, `strict` в TypeScript (включая solution-style `references`), git-репозиторий и CI-конфиг. Провалы дают exit 1, предупреждения — exit 0 (кроме `--strict`).
+
 ## Разработка
 
 ```bash
@@ -157,6 +167,7 @@ node bin/ai-kit.mjs --help
 - `lib/kit.mjs` — список файлов кита и хэши.
 - `lib/profiles.mjs` — профили установки (`full`/`core`).
 - `lib/agents.mjs` — обновление блока правил в `AGENTS.md` по маркерам.
+- `lib/doctor.mjs` — диагностика здоровья проекта (`ai-kit doctor`).
 - `lib/install.mjs` — `init`/`sync`, манифест, политика конфликтов.
 - `bin/ai-kit.mjs` — CLI.
 - `CHANGELOG.md` — история версий кита.

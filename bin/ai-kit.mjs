@@ -3,11 +3,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { refreshAgentsRules } from '../lib/agents.mjs';
+import { diagnoseProject } from '../lib/doctor.mjs';
 import { initProject, syncProject } from '../lib/install.mjs';
 
 const USAGE = `Usage:
   ai-kit init <target-dir> [--profile full|core] [--force]   Install the AI kit into a project
   ai-kit sync <target-dir> [--force] [--refresh-agents]      Update kit-managed files in a project
+  ai-kit doctor <target-dir> [--json] [--strict]             Check project health against the kit
   ai-kit --help                                              Show this help
 
 Profiles:
@@ -17,7 +19,9 @@ Profiles:
 AGENTS.md is created once at init and is never overwritten by sync.
 --refresh-agents updates only the kit rules block in AGENTS.md between the
 ai-kit markers, preserving project-specific edits outside the block.
---force overwrites locally modified kit files under .opencode/.`;
+--force overwrites locally modified kit files under .opencode/.
+doctor warnings do not fail; --strict exits 1 on warnings too; --json prints
+a machine-readable report.`;
 
 function parseArgs(argv) {
   const flags = new Set();
@@ -29,6 +33,8 @@ function parseArgs(argv) {
     if (arg === '--help' || arg === '-h') flags.add('help');
     else if (arg === '--force') flags.add('force');
     else if (arg === '--refresh-agents') flags.add('refresh-agents');
+    else if (arg === '--json') flags.add('json');
+    else if (arg === '--strict') flags.add('strict');
     else if (arg === '--profile') {
       const value = argv[index + 1];
       if (!value || value.startsWith('-')) {
@@ -79,6 +85,19 @@ function printResult(command, result) {
   }
 }
 
+function printDoctorResult(result) {
+  console.log(`AI kit doctor — ${result.targetDir}\n`);
+  for (const check of result.checks) {
+    console.log(`  ${check.status.padEnd(4)}  ${check.id.padEnd(13)} ${check.message}`);
+    for (const detail of check.details ?? []) {
+      console.log(`          - ${detail}`);
+    }
+  }
+  console.log(
+    `\nSummary: ${result.summary.ok} ok, ${result.summary.warn} warnings, ${result.summary.fail} failures`,
+  );
+}
+
 function main() {
   let parsed;
   try {
@@ -103,7 +122,7 @@ function main() {
   }
 
   const [command, target, ...rest] = positionals;
-  if (!['init', 'sync'].includes(command)) {
+  if (!['init', 'sync', 'doctor'].includes(command)) {
     console.error(`Unknown command: ${command}\n\n${USAGE}`);
     process.exitCode = 1;
     return;
@@ -129,12 +148,49 @@ function main() {
     return;
   }
 
+  if (command === 'doctor' && (profile !== undefined || flags.has('force') || flags.has('refresh-agents'))) {
+    console.error('Error: --profile, --force and --refresh-agents are not supported by doctor.');
+    process.exitCode = 1;
+    return;
+  }
+
+  if (
+    command !== 'doctor' &&
+    (flags.has('json') || flags.has('strict'))
+  ) {
+    console.error('Error: --json and --strict are only supported by doctor.');
+    process.exitCode = 1;
+    return;
+  }
+
   const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const version = JSON.parse(
     fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'),
   ).version;
   const kitDir = path.join(rootDir, 'kit');
   const force = flags.has('force');
+
+  if (command === 'doctor') {
+    let result;
+    try {
+      result = diagnoseProject({ targetDir: target, kitDir, version });
+    } catch (error) {
+      console.error(`Error: ${error.message}`);
+      process.exitCode = 1;
+      return;
+    }
+
+    if (flags.has('json')) {
+      console.log(JSON.stringify(result, null, 2));
+    } else {
+      printDoctorResult(result);
+    }
+
+    if (!result.ok || (flags.has('strict') && result.summary.warn > 0)) {
+      process.exitCode = 1;
+    }
+    return;
+  }
 
   let result;
   try {

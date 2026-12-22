@@ -28,6 +28,7 @@ test('--help prints usage and exits 0', () => {
   assert.equal(help.status, 0);
   assert.match(help.stdout, /init/);
   assert.match(help.stdout, /sync/);
+  assert.match(help.stdout, /doctor/);
 
   const noArgs = run([]);
   assert.equal(noArgs.status, 1);
@@ -185,4 +186,36 @@ test('sync rejects --profile and supports --refresh-agents', (t) => {
   const agents = fs.readFileSync(agentsPath, 'utf8');
   assert.match(agents, /- Read the relevant code and docs first; follow existing patterns and naming\./);
   assert.match(agents, /Keep me\./);
+});
+
+test('doctor reports health, supports --json/--strict and rejects unrelated flags', (t) => {
+  const target = tmpDir(t, 'ai-kit-cli-');
+  assert.equal(run(['init', target]).status, 0);
+
+  const json = run(['doctor', target, '--json']);
+  assert.equal(json.status, 0, json.stderr);
+  const report = JSON.parse(json.stdout);
+  assert.equal(report.ok, true);
+  assert.ok(report.summary.warn > 0);
+  assert.equal(
+    report.checks.some((check) => check.id === 'project-map' && check.status === 'warn'),
+    true,
+  );
+
+  const strict = run(['doctor', target, '--strict']);
+  assert.equal(strict.status, 1);
+  assert.match(strict.stdout, /Summary: \d+ ok, \d+ warnings, 0 failures/);
+
+  const broken = tmpDir(t, 'ai-kit-cli-');
+  const brokenResult = run(['doctor', broken]);
+  assert.equal(brokenResult.status, 1);
+  assert.match(brokenResult.stdout, /fail\s+manifest/);
+
+  const withProfile = run(['doctor', target, '--profile', 'core']);
+  assert.equal(withProfile.status, 1);
+  assert.match(withProfile.stderr, /not supported by doctor/);
+
+  const jsonOnInit = run(['init', target, '--json']);
+  assert.equal(jsonOnInit.status, 1);
+  assert.match(jsonOnInit.stderr, /only supported by doctor/);
 });

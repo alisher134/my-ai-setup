@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 — 2026-12-22
+
+- Added `ai-kit doctor <target-dir> [--json] [--strict]`: diagnoses manifest/version/profile, missing or locally modified managed kit files, `AGENTS.md` rules block and `Project map`, unfilled project docs, missing core package scripts, disabled TypeScript `strict` mode (including solution-style `references`), missing git repository and missing CI configuration.
+- `--json` prints a machine-readable report; `--strict` exits 1 on warnings as well; failures always exit 1.
+- Added `lib/doctor.mjs` and tests (62 total).
+
 ## 0.5.0 — 2026-12-22
 
 - Added install profiles: `full` (default, all 20 skills and 10 commands) and `core` (12 core skills, 9 commands) to keep the per-step skill catalog small on most projects. The chosen profile is stored in `.opencode/.ai-kit-manifest.json` and respected by `sync`.
