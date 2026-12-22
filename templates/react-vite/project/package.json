@@ -1,20 +1,23 @@
 {
   "name": "__PROJECT_NAME__",
-  "private": true,
   "version": "0.1.0",
+  "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.29.0",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
     "lint": "oxlint",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
+    "steiger": "steiger ./src",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
     "e2e": "pnpm run build && playwright test",
     "check:bundle": "node scripts/check-bundle-size.mjs",
-    "validate": "pnpm run typecheck && pnpm run lint && pnpm run test && pnpm run build && pnpm run check:bundle"
+    "hooks:install": "lefthook install",
+    "validate": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run steiger && pnpm run test && pnpm run build && pnpm run check:bundle"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.24",
@@ -25,6 +28,9 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
+    "@commitlint/cli": "^21.3.0",
+    "@commitlint/config-conventional": "^21.3.0",
+    "@feature-sliced/steiger-plugin": "^0.9.0",
     "@playwright/test": "^1.66.1",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
@@ -34,10 +40,14 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "^31.3.0",
+    "lefthook": "^2.3.3",
     "msw": "^3.0.13",
+    "oxfmt": "^0.84.0",
     "oxlint": "^1.98.0",
+    "steiger": "^0.11.0",
     "typescript": "~7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"
-  }
+  },
+  "packageManager": "pnpm@12.29.0"
 }

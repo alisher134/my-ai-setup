@@ -29,7 +29,9 @@ pnpm run validate
 pnpm run e2e
 ```
 
-`create` копирует стартовый шаблон `react-vite` (Vite + React 19 + строгий TypeScript, FSD-слои, oxlint, Vitest + Testing Library + MSW, Playwright + axe, bundle-бюджет, GitHub Actions CI), затем сам устанавливает кит (`.opencode/`), генерирует `AGENTS.md` с уже заполненными стеком и `Project map` и записывает стартовые доки проекта. Доступны `--profile full|core` и `--template react-vite`.
+`create` копирует стартовый шаблон `react-vite` (Vite + React 19 + строгий TypeScript, FSD-слои, oxlint, oxfmt, steiger, Vitest + Testing Library + MSW, Playwright + axe, lefthook + commitlint, bundle-бюджет, GitHub Actions CI), затем сам устанавливает кит (`.opencode/`), генерирует `AGENTS.md` с уже заполненными стеком и `Project map` и записывает стартовые доки проекта. Доступны `--profile full|core` и `--template react-vite`.
+
+Git-hooks (`lefthook`: форматирование и lint на pre-commit, commitlint на commit-msg) ставятся автоматически при `pnpm install`, если проект уже в git-репозитории. Если сделать `git init` позже — выполни `pnpm run hooks:install`.
 
 ### Кит в существующий проект
 

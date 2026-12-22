@@ -39,11 +39,49 @@ test('create scaffolds a runnable starter with prefilled AGENTS.md and docs', (t
   assert.ok(pkg.scripts.validate);
   assert.ok(pkg.scripts.e2e);
   assert.ok(pkg.scripts['check:bundle']);
+  assert.ok(pkg.scripts.format);
+  assert.ok(pkg.scripts['format:check']);
+  assert.ok(pkg.scripts.steiger);
+  assert.ok(pkg.scripts['hooks:install']);
+  assert.match(pkg.scripts.validate, /format:check/);
+  assert.match(pkg.scripts.validate, /steiger/);
+
+  const oxfmtConfig = JSON.parse(fs.readFileSync(path.join(target, '.oxfmtrc.json'), 'utf8'));
+  assert.equal(oxfmtConfig.singleQuote, true);
+  assert.equal(oxfmtConfig.semi, false);
+  assert.ok(oxfmtConfig.ignorePatterns.includes('.opencode/**'));
+
+  const steigerConfig = fs.readFileSync(path.join(target, 'steiger.config.ts'), 'utf8');
+  assert.match(steigerConfig, /fsd\.configs\.recommended/);
+  assert.match(steigerConfig, /src\/test/);
+  assert.match(
+    fs.readFileSync(path.join(target, 'tsconfig.node.json'), 'utf8'),
+    /"steiger\.config\.ts"/,
+  );
+
+  const lefthook = fs.readFileSync(path.join(target, 'lefthook.yml'), 'utf8');
+  assert.match(lefthook, /pre-commit:/);
+  assert.match(lefthook, /commit-msg:/);
+  assert.match(lefthook, /oxfmt --check --no-error-on-unmatched-pattern \{staged_files\}/);
+  assert.match(lefthook, /exclude:/);
+  assert.match(lefthook, /oxlint \{staged_files\}/);
+  assert.match(lefthook, /commitlint --edit \{1\}/);
+
+  assert.match(
+    fs.readFileSync(path.join(target, 'commitlint.config.mjs'), 'utf8'),
+    /@commitlint\/config-conventional/,
+  );
+  assert.match(
+    fs.readFileSync(path.join(target, 'pnpm-workspace.yaml'), 'utf8'),
+    /allowBuilds:\s*\n\s*lefthook: true/,
+  );
 
   const agents = fs.readFileSync(path.join(target, 'AGENTS.md'), 'utf8');
   assert.match(agents, /ai-kit:rules:start/);
   assert.match(agents, /- \*\*Styling:\*\* CSS with custom properties/);
   assert.match(agents, /- `src\/app\/`/);
+  assert.match(agents, /steiger\.config\.ts/);
+  assert.match(agents, /lefthook\.yml/);
   assert.equal(agents.includes('Replace this line with the real directory map'), false);
   assert.match(agents, /Libraries:.*MSW.*Playwright/);
   assert.match(agents, /`pnpm run test`/);

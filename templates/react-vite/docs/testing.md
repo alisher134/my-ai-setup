@@ -4,7 +4,9 @@
 
 - `pnpm run test` — Vitest (jsdom).
 - `pnpm run e2e` — builds, then runs Playwright against the production preview on `127.0.0.1:4173`.
-- `pnpm run validate` — typecheck, lint, tests, build, bundle budget (CI quality job).
+- `pnpm run validate` — typecheck, lint, format check, Steiger FSD check, tests, build, bundle budget (CI quality job).
+- `pnpm run format` / `pnpm run format:check` — Oxfmt write / verify.
+- `pnpm run steiger` — FSD architecture linter (`steiger.config.ts`).
 - `pnpm run check:bundle` — gzip budget: JS ≤ 130 kB, CSS ≤ 20 kB.
 
 ## Setup

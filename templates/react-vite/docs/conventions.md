@@ -13,6 +13,18 @@
 - Constants/labels: `config/` segment; tests colocated as `*.test.ts(x)`.
 - FSD: imports only to lower layers; other slices via public API (`@/pages/home`, `@/shared/ui/text-field`); explicit named exports in slice-root `index.ts`, no `export *` and no logic in barrels.
 
+## Formatting
+
+- Oxfmt with `.oxfmtrc.json`: single quotes, no semicolons, 100-column width, `all` trailing commas, sorted `package.json`.
+- `pnpm run format` writes formatting; `pnpm run format:check` verifies it (runs in `validate` and in the pre-commit hook for staged files).
+- Generated and kit-owned folders (`.opencode/**`, `dist`, `coverage`, reports, lockfile) are ignored by the formatter.
+
+## Git hooks and commits
+
+- `lefthook` installs git hooks on `pnpm install` when `.git` exists; run `pnpm run hooks:install` after a late `git init`.
+- Pre-commit runs `oxfmt --check` and `oxlint` on staged files; commit-msg runs `commitlint` with Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, …).
+- Hooks are a fast local guard; `pnpm run validate` in CI stays the source of truth.
+
 ## Styling
 
 - Tokens are CSS custom properties in `src/app/styles/index.css`; components use classes and semantic tokens, no inline style objects.
@@ -25,5 +37,6 @@
 
 ## Verification
 
-- `pnpm run validate` before every commit/PR; `pnpm run e2e` for critical flows; CI runs both.
-- Conventional commits, small focused PRs.
+- `pnpm run validate` before every commit/PR (typecheck, lint, format:check, steiger, test, build, bundle budget); `pnpm run e2e` for critical flows; CI runs both.
+- `steiger` checks FSD boundaries (no higher-layer imports, no public-API sidesteps, slice naming) with the recommended config in `steiger.config.ts`.
+- Conventional commits, small focused PRs; hooks enforce formatting, lint and commit messages locally.

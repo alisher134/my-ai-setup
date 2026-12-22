@@ -41,6 +41,7 @@ Read only what is relevant to the task:
 ## Working rules
 
 <!-- ai-kit:rules:start -->
+
 - Read the relevant code and docs first; follow existing patterns and naming.
 - For any code you write, refactor or review, load and follow the `readability-first` skill: readable top-to-bottom files, clear responsibility boundaries, explicit names, no unnecessary abstraction.
 - If the project follows Feature-Sliced Design (layers `app`, `pages`, `widgets`, `features`, `entities`, `shared`), also load and follow the `fsd-architecture` skill. FSD rules and `readability-first` are mandatory together.
@@ -55,6 +56,7 @@ Read only what is relevant to the task:
 - Keep diffs small and focused; do not rewrite unrelated code.
 - Do not edit files under `.opencode/` unless the task is to change the AI setup itself.
 - Update docs and this file when durable project facts change.
+
 <!-- ai-kit:rules:end -->
 
 ## Slash commands

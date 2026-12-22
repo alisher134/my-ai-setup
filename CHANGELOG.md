@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.10.0 — 2026-12-23
+
+- `react-vite` template now ships the full local quality toolchain:
+  - **Oxfmt** (`.oxfmtrc.json`, `pnpm run format` / `format:check`, wired into `validate` and pre-commit).
+  - **Steiger** (`steiger.config.ts` with recommended FSD rules, `pnpm run steiger`, wired into `validate`; `src/test` infrastructure ignored).
+  - **Lefthook** (`lefthook.yml`: pre-commit runs Oxfmt check and Oxlint on staged files, commit-msg runs commitlint; hooks install during `pnpm install` when `.git` exists, or via `pnpm run hooks:install`).
+  - **Commitlint** (`commitlint.config.mjs`, Conventional Commits).
+  - `pnpm-workspace.yaml` allows lefthook's install script under pnpm 12 (`allowBuilds: lefthook: true`).
+- Starter files are pre-formatted with Oxfmt; `AGENTS.md` rules markers keep surrounding blank lines so formatting stays stable across `ai-kit sync --refresh-agents`.
+- Starter docs (`README`, architecture, conventions, testing) and tests updated for the new toolchain; tests: 69.
+
 ## 0.9.0 — 2026-12-23
 
 - Targeted transfer of two process ideas into the kit:
