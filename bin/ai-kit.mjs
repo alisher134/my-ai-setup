@@ -7,6 +7,25 @@ import { createProject } from '../lib/create.mjs';
 import { diagnoseProject } from '../lib/doctor.mjs';
 import { initProject, syncProject } from '../lib/install.mjs';
 
+const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+function profileCounts(profileName) {
+  const profiles = JSON.parse(fs.readFileSync(path.join(rootDir, 'kit/profiles.json'), 'utf8'));
+  const profile = profiles[profileName] ?? {};
+  const excludedSkills = new Set(profile.excludeSkills ?? []);
+  const excludedCommands = new Set(profile.excludeCommands ?? []);
+  const skills = fs
+    .readdirSync(path.join(rootDir, 'kit/.opencode/skills'), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && !excludedSkills.has(entry.name)).length;
+  const commands = fs
+    .readdirSync(path.join(rootDir, 'kit/.opencode/commands'))
+    .filter((file) => file.endsWith('.md') && !excludedCommands.has(file.replace(/\.md$/, ''))).length;
+  return { skills, commands };
+}
+
+const coreCounts = profileCounts('core');
+const fullCounts = profileCounts('full');
+
 const USAGE = `Usage:
   ai-kit create <target-dir> [--template react-vite] [--profile full|core]   Scaffold a new project with the kit
   ai-kit init <target-dir> [--profile full|core] [--force]                    Install the AI kit into an existing project
@@ -15,8 +34,8 @@ const USAGE = `Usage:
   ai-kit --help                                                               Show this help
 
 Profiles:
-  full  (default) every skill and command
-  core  12 core skills and 9 commands for most projects
+  full  (default) ${fullCounts.skills} skills and ${fullCounts.commands} commands
+  core  ${coreCounts.skills} skills and ${coreCounts.commands} commands for projects with a smaller catalog
 
 Templates:
   react-vite  Vite + React + TypeScript strict, FSD layers, Vitest/RTL/MSW,
@@ -214,7 +233,6 @@ function main() {
     return;
   }
 
-  const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const version = JSON.parse(
     fs.readFileSync(path.join(rootDir, 'package.json'), 'utf8'),
   ).version;

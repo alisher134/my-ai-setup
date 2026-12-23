@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.1 — 2026-12-23
+
+- Fixed `ai-kit --help` profile summary drifting from the actual kit: it is now computed from `kit/profiles.json` and the installed skills/commands (currently full: 22 skills / 12 commands; core: 14 skills / 11 commands).
+- Added CLI help test coverage for the computed profile counts; tests: 73.
+- Added the reproducible A/B harness and report for kit 0.13.0: `eval/` and `docs/eval-quick-notes-vague-3-2026-12-23.md`.
+
 ## 0.13.0 — 2026-12-23
 
 - Added `refactoring` skill (included in `core` and `full`): behavior-preserving refactor/migration workflow — invariants and baseline, characterization tests before moving code, small verified steps, FSD migration and adapter techniques, reviewer/verifier loop and stop conditions. Reference `characterization-tests.md` — seams, rules, examples and a checklist.

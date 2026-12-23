@@ -30,6 +30,24 @@ test('--help prints usage and exits 0', () => {
   assert.match(help.stdout, /sync/);
   assert.match(help.stdout, /doctor/);
 
+  const profiles = JSON.parse(fs.readFileSync(path.join(repoRoot, 'kit/profiles.json'), 'utf8'));
+  const kitSkills = fs
+    .readdirSync(path.join(repoRoot, 'kit/.opencode/skills'), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory()).length;
+  const kitCommands = fs
+    .readdirSync(path.join(repoRoot, 'kit/.opencode/commands'))
+    .filter((file) => file.endsWith('.md')).length;
+  const coreSkills = kitSkills - profiles.core.excludeSkills.length;
+  const coreCommands = kitCommands - profiles.core.excludeCommands.length;
+  assert.match(
+    help.stdout,
+    new RegExp(`full\\s+\\(default\\) ${kitSkills} skills and ${kitCommands} commands`),
+  );
+  assert.match(
+    help.stdout,
+    new RegExp(`core\\s+${coreSkills} skills and ${coreCommands} commands`),
+  );
+
   const noArgs = run([]);
   assert.equal(noArgs.status, 1);
   assert.match(noArgs.stderr, /Usage/i);
