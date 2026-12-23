@@ -7,7 +7,7 @@
 ## Что даёт
 
 - **`AGENTS.md` в корне проекта** — генерируется из фактов репозитория: стек, пакетный менеджер, готовые команды проверок, правила работы, ссылки на доки и чек-листы.
-- **Контекст проекта в `.opencode/docs/`** — архитектура, конвенции, дизайн-система, тестирование, ADR, Definition of Done и чек-лист фронтенд-ревью. Не конфликтует с обычной папкой `docs/` проекта.
+- **Контекст проекта в `.opencode/docs/`** — архитектура, конвенции, дизайн-система, тестирование, reference patterns и правило минимального изменения, ADR, Definition of Done и чек-лист фронтенд-ревью. Не конфликтует с обычной папкой `docs/` проекта.
 - **Ревьюер и приёмка в чистом контексте** — read-only субагенты `reviewer` (`/review`) и `verifier` (`/verify`); после нетривиального изменения агент обязан прогнать ревью, исправить Blocker/Major, а затем независимо проверить результат по исходному ТЗ в реальном браузере (для UI) и указать вердикт с доказательствами.
 - **Повторяемые сценарии** — 11 команд (`/spec`, `/review`, `/verify`, `/fix`, `/test`, `/security`, `/a11y`, `/perf`, `/pr`, `/retro`, `/audit`) + 21 скилл под React-задачи, включая обязательную браузерную проверку UI.
 - **CLI без зависимостей** — `ai-kit create` (новый проект со стартовым шаблоном), `init` / `sync` с манифестом и защитой локальных правок, `doctor` для диагностики здоровья проекта.
@@ -29,7 +29,7 @@ pnpm run validate
 pnpm run e2e
 ```
 
-`create` копирует стартовый шаблон `react-vite` (Vite + React 19 + строгий TypeScript, FSD-слои, oxlint, oxfmt, steiger, Vitest + Testing Library + MSW, Playwright + axe, lefthook + commitlint, bundle-бюджет, GitHub Actions CI), затем сам устанавливает кит (`.opencode/`), генерирует `AGENTS.md` с уже заполненными стеком и `Project map` и записывает стартовые доки проекта. Доступны `--profile full|core` и `--template react-vite`.
+`create` копирует стартовый шаблон `react-vite` (Vite + React 19 + строгий TypeScript, FSD-слои, oxlint, oxfmt, steiger, Vitest + Testing Library + MSW + coverage-пороги, Playwright + axe, lefthook + commitlint, bundle-бюджет, GitHub Actions CI), затем сам устанавливает кит (`.opencode/`), генерирует `AGENTS.md` с уже заполненными стеком и `Project map` и записывает стартовые доки проекта. Доступны `--profile full|core` и `--template react-vite`.
 
 Git-hooks (`lefthook`: форматирование и lint на pre-commit, commitlint на commit-msg) ставятся автоматически при `pnpm install`, если проект уже в git-репозитории. Если сделать `git init` позже — выполни `pnpm run hooks:install`.
 

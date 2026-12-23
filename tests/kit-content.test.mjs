@@ -50,6 +50,7 @@ const DOCS = [
   'conventions.md',
   'design-system.md',
   'testing.md',
+  'patterns.md',
   'decisions/README.md',
   'checklists/definition-of-done.md',
   'checklists/frontend-review.md',
@@ -357,6 +358,24 @@ test('kit workflow requires UI verification and an independent verifier', () => 
   assert.match(verifier, /axe/);
   assert.match(verifier, /keyboard/i);
   assert.match(verifier, /references\/browser-recipes\.md/);
+});
+
+test('kit documents reference patterns and minimal-change rules', () => {
+  const patterns = readKit('.opencode/docs/patterns.md');
+  assert.match(patterns, /Minimum sufficient change/);
+  assert.match(patterns, /Validate at boundaries|Persistence boundary/);
+
+  const template = readKit('AGENTS.md.template');
+  assert.match(template, /\.opencode\/docs\/patterns\.md/);
+  assert.match(template, /smallest sufficient change/);
+
+  for (const id of ['frontend-feature', 'readability-first']) {
+    assert.match(
+      readKit(`.opencode/skills/${id}/SKILL.md`),
+      /\.opencode\/docs\/patterns\.md/,
+      `${id}: missing patterns reference`,
+    );
+  }
 });
 
 test('kit is self-contained: no superpowers, provider pins or local paths', () => {

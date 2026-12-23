@@ -19,7 +19,7 @@ src/
 └── shared/   create lib/ and ui/ slices as needed (no empty folders)
 ```
 
-Imports flow only downward; cross-slice imports use public APIs via `@/`. Add `features/`, `entities/`, and `widgets/` layers only when real code belongs there. `steiger` enforces these boundaries and checks the FSD structure on every `pnpm run validate`; test infrastructure in `src/test/` is ignored via `steiger.config.ts`.
+Imports flow only downward; cross-slice imports use public APIs via `@/`. Add `features/`, `entities/`, and `widgets/` layers only when real code belongs there. See `patterns.md` for the minimal slice shape, boundary validation, async states, forms and shared primitives. `steiger` enforces these boundaries and checks the FSD structure on every `pnpm run validate`; test infrastructure in `src/test/` is ignored via `steiger.config.ts`.
 
 ## Data flow
 

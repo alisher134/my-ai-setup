@@ -34,6 +34,7 @@ Read only what is relevant to the task:
 - `.opencode/docs/conventions.md` — code and naming conventions
 - `.opencode/docs/design-system.md` — tokens, primitives, component patterns
 - `.opencode/docs/testing.md` — test strategy, helpers, commands
+- `.opencode/docs/patterns.md` — reference patterns, boundary examples and minimal-change rules
 - `.opencode/docs/decisions/` — architecture decision records
 - `.opencode/docs/checklists/definition-of-done.md` — what "done" means
 - `.opencode/docs/checklists/frontend-review.md` — review checklist
@@ -56,6 +57,7 @@ Read only what is relevant to the task:
 - For every non-trivial change (feature, bug fix, refactor), run the `reviewer` subagent in a fresh context (or `/review`) after local checks pass. Treat findings as claims to verify: fix confirmed Blocker/Major findings with tests, push back with evidence on findings that are wrong, and mention the review outcome in the final report.
 - After reviewer fixes, run the `verifier` subagent in a fresh context (or `/verify`) with the original request, acceptance criteria and scope. For UI work it verifies behavior in a real browser; fix confirmed failures, re-run checks and include the PASS/FAIL verdict with evidence in the final report. Never report done while a criterion is FAIL or UNVERIFIED without saying so.
 - Keep diffs small and focused; do not rewrite unrelated code.
+- Prefer the smallest sufficient change: reuse existing slices, primitives, tokens and patterns (see `.opencode/docs/patterns.md`); do not add speculative layers, abstractions, docs or large stylesheets.
 - Do not edit files under `.opencode/` unless the task is to change the AI setup itself.
 - Update docs and this file when durable project facts change.
 

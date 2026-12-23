@@ -64,6 +64,7 @@ Load and follow this skill when you:
 - Prefer explicit code over implicit magic: no hidden registries, stringly-typed events, action-at-a-distance or clever one-liners that need decoding.
 - Prefer explicit props and plain data over configuration objects with many switches.
 - Do not add abstraction layers before the second real use case. Duplicating two small blocks is cheaper than a wrong abstraction.
+- Prefer the smallest sufficient change: reuse existing modules, primitives and patterns (see `.opencode/docs/patterns.md`); do not add speculative layers, shared abstractions, docs or styling systems before a real need.
 - Remove dead code, unused props, unnecessary effects and premature memoization instead of commenting them out.
 
 ## React essentials

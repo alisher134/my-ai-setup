@@ -42,10 +42,19 @@ test('create scaffolds a runnable starter with prefilled AGENTS.md and docs', (t
   assert.ok(pkg.scripts.format);
   assert.ok(pkg.scripts['format:check']);
   assert.ok(pkg.scripts.steiger);
+  assert.ok(pkg.scripts['test:coverage']);
   assert.ok(pkg.scripts['hooks:install']);
   assert.equal(pkg.scripts.prepare, 'node scripts/install-hooks.mjs');
   assert.match(pkg.scripts.validate, /format:check/);
   assert.match(pkg.scripts.validate, /steiger/);
+  assert.match(pkg.scripts.validate, /test:coverage/);
+  assert.ok(pkg.devDependencies['@vitest/coverage-v8']);
+
+  const viteConfig = fs.readFileSync(path.join(target, 'vite.config.ts'), 'utf8');
+  assert.match(viteConfig, /provider: 'v8'/);
+  assert.match(viteConfig, /thresholds:/);
+  assert.match(viteConfig, /lines: 80/);
+  assert.match(viteConfig, /branches: 75/);
 
   const oxfmtConfig = JSON.parse(fs.readFileSync(path.join(target, '.oxfmtrc.json'), 'utf8'));
   assert.equal(oxfmtConfig.singleQuote, true);
@@ -89,6 +98,8 @@ test('create scaffolds a runnable starter with prefilled AGENTS.md and docs', (t
   assert.match(agents, /- `src\/app\/`/);
   assert.match(agents, /steiger\.config\.ts/);
   assert.match(agents, /lefthook\.yml/);
+  assert.match(agents, /\.opencode\/docs\/patterns\.md/);
+  assert.match(agents, /smallest sufficient change/);
   assert.equal(agents.includes('Replace this line with the real directory map'), false);
   assert.match(agents, /Libraries:.*MSW.*Playwright/);
   assert.match(agents, /`pnpm run test`/);
@@ -97,6 +108,16 @@ test('create scaffolds a runnable starter with prefilled AGENTS.md and docs', (t
   assert.equal(fs.existsSync(path.join(target, '.gitignore')), true);
   assert.equal(fs.existsSync(path.join(target, 'gitignore')), false);
   assert.match(fs.readFileSync(path.join(target, '.gitignore'), 'utf8'), /\.env/);
+  assert.match(fs.readFileSync(path.join(target, '.gitignore'), 'utf8'), /coverage/);
+
+  assert.ok(fs.existsSync(path.join(target, 'src/app/routes/App.test.tsx')));
+
+  const starterPatterns = fs.readFileSync(path.join(target, '.opencode/docs/patterns.md'), 'utf8');
+  assert.match(starterPatterns, /Minimum sufficient change/);
+  assert.match(starterPatterns, /Persistence boundary/);
+  assert.match(starterPatterns, /test:coverage/);
+  const kitPatterns = fs.readFileSync(path.join(realKit, '.opencode/docs/patterns.md'), 'utf8');
+  assert.notEqual(starterPatterns, kitPatterns);
 
   const smokeSpec = fs.readFileSync(path.join(target, 'e2e/smoke.spec.ts'), 'utf8');
   assert.match(smokeSpec, /getByRole\('main'\)/);

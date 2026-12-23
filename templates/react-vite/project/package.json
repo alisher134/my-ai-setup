@@ -13,12 +13,13 @@
     "steiger": "steiger ./src",
     "preview": "vite preview",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "e2e": "pnpm run build && playwright test",
     "check:bundle": "node scripts/check-bundle-size.mjs",
     "hooks:install": "lefthook install",
     "prepare": "node scripts/install-hooks.mjs",
-    "validate": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run steiger && pnpm run test && pnpm run build && pnpm run check:bundle"
+    "validate": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run steiger && pnpm run test:coverage && pnpm run build && pnpm run check:bundle"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.24",
@@ -40,6 +41,7 @@
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.3.0",
     "lefthook": "^2.3.3",
     "msw": "^3.0.13",

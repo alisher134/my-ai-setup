@@ -9,7 +9,7 @@ Use for any new user-visible feature or meaningful change to existing behavior.
 
 ## 1. Understand before writing code
 
-- Read `AGENTS.md` and only the relevant files in `.opencode/docs/`.
+- Read `AGENTS.md`, `.opencode/docs/patterns.md` when present, and only the relevant files in `.opencode/docs/`.
 - Find existing components, hooks, utilities, API clients and tests that already solve part of the problem. Reuse before creating.
 - Identify unknowns. If a product or design decision is ambiguous and would change the implementation, ask instead of inventing it.
 
@@ -30,7 +30,8 @@ For multi-file or ambiguous work, wait for approval of the spec/plan before edit
 
 - List files to create/modify and the order of work.
 - Prefer small vertical slices that keep the app working after each step.
-- Match existing patterns; do not introduce a new state library, fetch layer, styling system or dependency without approval.
+- Match existing patterns from `.opencode/docs/patterns.md` and the surrounding code; do not introduce a new state library, fetch layer, styling system or dependency without approval.
+- Use the smallest structure that satisfies the task: no speculative layers, shared primitives, extra docs or large stylesheets.
 
 ## 4. Implement
 
@@ -77,3 +78,4 @@ Summarize: what changed, files touched, checks run with results, UI verification
 - Inventing API endpoints, fields or design decisions.
 - Leaving TODOs or placeholders in a delivered feature.
 - Claiming a UI is done without real browser/runtime evidence.
+- Adding speculative layers/slices, shared primitives, documents or a new styling system for a small feature.

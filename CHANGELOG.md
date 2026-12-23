@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.12.0 — 2026-12-23
+
+- `react-vite` starter now ships a coverage gate:
+  - `@vitest/coverage-v8` with V8 coverage, `text` + `html` reporters;
+  - `pnpm run test:coverage` enforces global thresholds (lines/statements/functions ≥ 80%, branches ≥ 75%) and runs inside `pnpm run validate`/CI;
+  - `src/app/routes/App.test.tsx` added so the starter starts green at 100% coverage; `coverage/` is git/oxfmt/oxlint-ignored and docs list the commands/thresholds.
+- Reference patterns and minimal-sufficient-change rules:
+  - kit template `.opencode/docs/patterns.md` — canonical slice shape, boundary validation, async states, forms, shared primitives, focus, testing seams and YAGNI checklist;
+  - starter `.opencode/docs/patterns.md` — concrete patterns for this Vite/React/Zod/RHF/MSW stack (storage status union, FSD slice layout, coverage rules);
+  - `AGENTS.md.template` now links `.opencode/docs/patterns.md` and requires the smallest sufficient change; `frontend-feature` and `readability-first` gained the same guardrails against speculative layers, abstractions, docs and large stylesheets.
+- Starter docs (`README`, architecture, conventions, testing) updated; tests: 72.
+
 ## 0.11.0 — 2026-12-23
 
 - Added `ui-verification` skill (included in `core` and `full`): real-browser verification protocol for user-visible work — desktop/mobile screenshots, keyboard and focus, all UI states, persistence, console/network errors, axe and a visual polish pass. Reference `browser-recipes.md` with Playwright snippets (console/page errors, screenshots, axe, focus, broken storage, reduced motion).
