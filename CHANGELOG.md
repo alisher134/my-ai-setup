@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.14.0 — 2026-12-23
+
+- Hardened agent context against prompt injection and secret leakage:
+  - `AGENTS.md.template`, `reviewer` and `verifier` now treat web pages, fetched files, logs, tool output and third-party content as untrusted data and forbid overriding rules or revealing secrets.
+  - `ai-kit doctor` gained an `agent-security` check that statically scans `AGENTS.md` and `.opencode/` for high-confidence secret patterns (GitHub/npm/model API keys, cloud/Slack/Google tokens, private keys), prompt-override/exfiltration/safety-bypass instructions, remote `curl | sh`/`base64 | sh`, destructive `rm -rf /`, `chmod 777` and machine-local absolute paths. Secrets fail; risky patterns warn.
+  - New tests cover clean, warning and secret cases; healthy projects now report 13 checks.
+- Added project-local lessons memory:
+  - kit and starter `.opencode/docs/lessons.md` templates;
+  - `/retro` now records only user-confirmed durable lessons in `.opencode/docs/lessons.md` and promotes repeated lessons into `AGENTS.md`, docs, tests, scripts or lint;
+  - `AGENTS.md` links `lessons.md` and requires `/retro` after repeated corrections.
+- Specialist review lenses:
+  - `/review [scope]` accepts focus lanes (`a11y`, `security`, `performance`, `architecture`/`fsd`, `tests`) and loads the matching skill (`a11y-audit`, `frontend-security`, `perf-audit`, `fsd-architecture`, `testing-strategy`) in the read-only reviewer;
+  - `/a11y`, `/security` and `/perf` can run a fresh-context reviewer pass for non-trivial audits before applying fixes.
+- Frontend reference upgrades:
+  - `ui-verification`: tablet 768px + narrow 320px checks, production-preview Core Web Vitals smoke, axe `incomplete` contrast guidance;
+  - `browser-recipes`: `PerformanceObserver` LCP/CLS snippet and three-viewport checks;
+  - `a11y-audit`: WCAG 2.2 target size (2.5.8), focus appearance/not obscured, dragging alternatives, redundant entry, accessible authentication;
+  - `perf-audit`: explicit LCP/CLS/INP targets, lab-vs-field/data-size caveats, React Profiler and interaction/INP checks.
+- Tests: 75.
+
 ## 0.13.1 — 2026-12-23
 
 - Fixed `ai-kit --help` profile summary drifting from the actual kit: it is now computed from `kit/profiles.json` and the installed skills/commands (currently full: 22 skills / 12 commands; core: 14 skills / 11 commands).

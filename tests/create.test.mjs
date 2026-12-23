@@ -99,6 +99,7 @@ test('create scaffolds a runnable starter with prefilled AGENTS.md and docs', (t
   assert.match(agents, /steiger\.config\.ts/);
   assert.match(agents, /lefthook\.yml/);
   assert.match(agents, /\.opencode\/docs\/patterns\.md/);
+  assert.match(agents, /\.opencode\/docs\/lessons\.md/);
   assert.match(agents, /smallest sufficient change/);
   assert.match(agents, /`refactoring` skill/);
   assert.match(agents, /\/refactor/);
@@ -121,6 +122,11 @@ test('create scaffolds a runnable starter with prefilled AGENTS.md and docs', (t
   const kitPatterns = fs.readFileSync(path.join(realKit, '.opencode/docs/patterns.md'), 'utf8');
   assert.notEqual(starterPatterns, kitPatterns);
 
+  const starterLessons = fs.readFileSync(path.join(target, '.opencode/docs/lessons.md'), 'utf8');
+  const kitLessons = fs.readFileSync(path.join(realKit, '.opencode/docs/lessons.md'), 'utf8');
+  assert.match(starterLessons, /Lessons Learned/);
+  assert.notEqual(starterLessons, kitLessons);
+
   const smokeSpec = fs.readFileSync(path.join(target, 'e2e/smoke.spec.ts'), 'utf8');
   assert.match(smokeSpec, /getByRole\('main'\)/);
   assert.equal(smokeSpec.includes("name: 'AI-ready React starter'"), false);
@@ -142,7 +148,7 @@ test('create scaffolds a runnable starter with prefilled AGENTS.md and docs', (t
   assert.equal(diagnosis.summary.fail, 0);
   assert.equal(diagnosis.summary.warn, 1);
   assert.equal(diagnosis.checks.find((check) => check.id === 'git').status, 'warn');
-  for (const id of ['agents', 'project-map', 'project-docs', 'scripts', 'strict-ts', 'ci']) {
+  for (const id of ['agents', 'project-map', 'project-docs', 'scripts', 'strict-ts', 'ci', 'agent-security']) {
     assert.equal(diagnosis.checks.find((check) => check.id === id).status, 'ok', id);
   }
 });

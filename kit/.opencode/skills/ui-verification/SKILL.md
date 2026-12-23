@@ -1,6 +1,6 @@
 ---
 name: UI Verification
-description: Verify user-visible frontend work in a real browser before declaring it done — desktop/mobile screenshots, keyboard and focus, every UI state, console/network errors, axe, persistence and visual polish. Use after implementing UI changes or fixing UI bugs.
+description: Verify user-visible frontend work in a real browser before declaring it done — desktop/tablet/mobile screenshots, keyboard and focus, every UI state, console/network errors, axe, persistence, Core Web Vitals smoke and visual polish. Use after implementing UI changes or fixing UI bugs.
 ---
 
 # UI Verification
@@ -16,8 +16,9 @@ Tests and code review are not enough for user-visible work. Open the product the
   - edge inputs: empty, whitespace-only, very long text, special characters, duplicate items, invalid stored data;
   - persistence: reload the page and reopen the app in a new tab;
   - keyboard-only operation and focus after every action;
-  - responsive layouts at mobile (about 375px) and desktop (about 1280px);
-  - console errors, page errors, failed requests and unexpected network calls.
+  - responsive layouts at mobile (about 375px), tablet (about 768px) and desktop (about 1280px), plus a narrow 320px check where content is dense;
+  - console errors, page errors, failed requests and unexpected network calls;
+  - a quick production-preview performance smoke (LCP, CLS, INP/long tasks) when performance is in scope.
 - If the task description is vague, derive concrete expectations from existing behavior and note your assumptions explicitly.
 
 ## 2. Prepare the running app
@@ -50,15 +51,21 @@ Tests and code review are not enough for user-visible work. Open the product the
 - Check long text, missing text, many items and narrow viewports for clipping, overlap, horizontal scroll and hidden controls.
 - If storage or API can fail, simulate the failure (block storage, return an error/empty response) and confirm the UI stays usable and explains what happened.
 
+### Performance and loading smoke
+
+- When performance matters, record a quick lab baseline on the production preview for LCP (≤2.5 s target), CLS (≤0.1) and INP/long tasks (≤200 ms INP target); note device, throttling and data size. Lab numbers are not field data.
+- Use the `PerformanceObserver` snippet in [Browser recipes](references/browser-recipes.md) or the project's Lighthouse/Web Vitals setup; report numbers, not adjectives.
+- Check the loading path: no blank first paint, images/fonts reserve dimensions, no content shift after load, and slow or failed requests show visible states.
+
 ### Accessibility and diagnostics
 
-- Run axe on populated and error states, not only an empty page. Zero violations is a floor, not proof of accessibility.
+- Run axe on populated and error states, not only an empty page. Zero violations is a floor, not proof of accessibility; axe also reports `incomplete` contrast checks on short text and control borders — inspect computed styles yourself.
 - Collect `console` errors, `pageerror`, failed requests and unexpected 4xx/5xx responses; investigate every unexpected one.
 - Check reduced-motion behavior and color contrast for important text and focus indicators.
 
 ### Visual quality pass
 
-- Look at desktop and mobile screenshots as a designer: visual hierarchy, alignment, spacing rhythm, typography scale, contrast, states that look intentional, readable microcopy.
+- Look at desktop, tablet and mobile screenshots as a designer: visual hierarchy, alignment, spacing rhythm, typography scale, contrast, states that look intentional, readable microcopy.
 - Use the project's tokens and patterns; flag raw colors, magic spacing, inconsistent radii or duplicated components.
 - Prefer restraint: no unnecessary gradients, glows, decorative motion or icon walls; polish comes from clear hierarchy and consistent spacing, not decoration.
 - Verify light/dark themes if the project supports them.
@@ -77,7 +84,7 @@ Report concisely with evidence:
 - commands run and their results;
 - flows and states exercised;
 - screenshots (temp paths) or tool observations;
-- axe/console/network results;
+- axe/console/network results, plus LCP/CLS/INP numbers if a performance smoke was run;
 - every defect found, its severity, reproduction steps and whether it was fixed;
 - what could not be verified and why.
 

@@ -53,6 +53,7 @@ const DOCS = [
   'design-system.md',
   'testing.md',
   'patterns.md',
+  'lessons.md',
   'decisions/README.md',
   'checklists/definition-of-done.md',
   'checklists/frontend-review.md',
@@ -395,6 +396,42 @@ test('kit workflow requires safe refactoring with characterization tests', () =>
 
   assert.match(readKit('.opencode/skills/readability-first/SKILL.md'), /`refactoring` skill/);
   assert.match(readKit('.opencode/docs/checklists/definition-of-done.md'), /Refactors preserve behavior/);
+});
+
+test('kit protects untrusted context, records lessons and offers specialist review lanes', () => {
+  const template = readKit('AGENTS.md.template');
+  assert.match(template, /untrusted data/i);
+  assert.match(template, /\.opencode\/docs\/lessons\.md/);
+
+  const retro = readKit('.opencode/commands/retro.md');
+  assert.match(retro, /lessons\.md/);
+
+  for (const id of ['reviewer', 'verifier']) {
+    assert.match(
+      readKit(`.opencode/agents/${id}.md`),
+      /untrusted input/i,
+      `${id}: missing untrusted-input rule`,
+    );
+  }
+
+  const review = readKit('.opencode/commands/review.md');
+  assert.match(review, /a11y-audit/);
+  assert.match(review, /frontend-security/);
+  assert.match(review, /perf-audit/);
+
+  const a11y = readKit('.opencode/skills/a11y-audit/SKILL.md');
+  assert.match(a11y, /WCAG 2\.2/);
+  assert.match(a11y, /Target Size/);
+  assert.match(a11y, /Focus Appearance/);
+
+  const ui = readKit('.opencode/skills/ui-verification/SKILL.md');
+  assert.match(ui, /Core Web Vitals/i);
+  assert.match(ui, /tablet/i);
+
+  const perf = readKit('.opencode/skills/perf-audit/SKILL.md');
+  assert.match(perf, /LCP/);
+  assert.match(perf, /INP/);
+  assert.match(perf, /CLS/);
 });
 
 test('kit is self-contained: no superpowers, provider pins or local paths', () => {

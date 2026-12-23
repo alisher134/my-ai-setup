@@ -108,6 +108,41 @@ Reload after adding the init script. For slow or failed requests, use `page.rout
 - Emulate reduced motion with `await page.emulateMedia({ reducedMotion: 'reduce' })` and confirm animations do not hide content.
 - Compare screenshots against the design source or existing design-system tokens; list concrete deltas instead of saying "looks good".
 
+## Performance smoke (Core Web Vitals)
+
+When performance is in scope, start the preview with a fresh page and collect a quick lab snapshot after load (then exercise the main interaction for INP/long tasks):
+
+```js
+const vitals = await page.evaluate(async () => {
+  const metrics = { lcp: 0, cls: 0 }
+  const lcpObserver = new PerformanceObserver((list) => {
+    for (const entry of list.getEntries()) metrics.lcp = Math.round(entry.startTime)
+  })
+  const clsObserver = new PerformanceObserver((list) => {
+    for (const entry of list.getEntries()) {
+      if (!entry.hadRecentInput) metrics.cls = Number((metrics.cls + entry.value).toFixed(4))
+    }
+  })
+  try {
+    lcpObserver.observe({ type: 'largest-contentful-paint', buffered: true })
+  } catch {}
+  try {
+    clsObserver.observe({ type: 'layout-shift', buffered: true })
+  } catch {}
+  await new Promise((resolve) => setTimeout(resolve, 1500))
+  lcpObserver.disconnect()
+  clsObserver.disconnect()
+  return metrics
+})
+console.log('vitals:', vitals, 'viewport:', page.viewportSize())
+```
+
+Targets for a healthy lab baseline: **LCP ≤ 2.5 s, CLS ≤ 0.1, INP ≤ 200 ms**. These are lab estimates, not field data; note viewport, throttling and cache state. For INP, measure an interaction with `PerformanceObserver` (`event` timing) or `performance.measure` after clicking/typing; avoid presenting TBT or load time as INP.
+
+## Three viewports
+
+Capture and inspect at least mobile (`375×812`), tablet (`768×1024`) and desktop (`1280×800`); add `320px` for dense layouts. Check horizontal overflow at each width with `document.documentElement.scrollWidth > window.innerWidth`.
+
 ## Evidence hygiene
 
 Keep screenshots and temporary scripts in the temp directory, mention their paths in the report, and clean them up only after the verification result has been consumed. Never commit ad-hoc scripts or screenshots.
