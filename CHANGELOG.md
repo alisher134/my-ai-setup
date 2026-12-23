@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0 — 2026-12-23
+
+- Added `refactoring` skill (included in `core` and `full`): behavior-preserving refactor/migration workflow — invariants and baseline, characterization tests before moving code, small verified steps, FSD migration and adapter techniques, reviewer/verifier loop and stop conditions. Reference `characterization-tests.md` — seams, rules, examples and a checklist.
+- Added `/refactor` command (included in `core` and `full`): runs a safe refactor with characterization tests, small verified steps and final review/verification.
+- Wired refactoring into `AGENTS.md.template`, `readability-first`, `frontend-feature`, Definition of Done, review checklist, kit/starter `patterns.md`, starter conventions/testing docs and README (22 skills, 12 commands; `core` now 14 skills and 11 commands). Tests: 73.
+
 ## 0.12.0 — 2026-12-23
 
 - `react-vite` starter now ships a coverage gate:

@@ -134,3 +134,7 @@ Render every applicable state. Ignore stale responses when inputs change or the 
 ## Decisions
 
 Record an ADR in `.opencode/docs/decisions/` only for durable architectural trade-offs (routing, state ownership, API layer, design system direction), not for routine implementation choices.
+
+## Refactoring
+
+For behavior-preserving refactors and migrations, use the `refactoring` skill (`/refactor`): run the baseline checks, add characterization tests before moving code, keep public contracts and behavior unchanged, move in small steps and run the relevant checks after each step. For FSD moves run `steiger` after each step; for UI changes verify with `ui-verification`, then `reviewer` and `verifier` for non-trivial work.

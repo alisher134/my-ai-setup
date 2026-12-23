@@ -30,5 +30,6 @@ For user-visible changes, also verify the app in a real browser with the `ui-ver
 - Query by role, label or text; no test ids or implementation-detail assertions.
 - Network code is mocked at the boundary with MSW handlers; no real requests.
 - Bug fixes start with a failing regression test. Flaky tests are fixed, not retried (Playwright `retries: 0`).
+- Before a behavior-preserving refactor, add characterization tests for uncovered behavior and keep them unchanged while moving code.
 - One shared test setup file; no test logic in `beforeAll` beyond server lifecycle.
 - Coverage thresholds are a floor, not a target: cover behavior and edge cases, do not lower thresholds to get green.

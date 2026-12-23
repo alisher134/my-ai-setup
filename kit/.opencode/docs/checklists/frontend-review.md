@@ -70,6 +70,7 @@ Reference for `/review`, the `reviewer` subagent and self-review. Not every item
 - [ ] Components, hooks, services, pure rules, constants and types each own one responsibility.
 - [ ] No business logic, API calls or magic values are buried in presentation code.
 - [ ] No unnecessary effects, premature abstractions or one-line files without a distinct responsibility.
+- [ ] Behavior-preserving refactors keep public contracts unchanged, do not hide behavior changes and have characterization tests for moved behavior.
 
 ## Architecture (when the project uses FSD)
 

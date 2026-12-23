@@ -127,3 +127,7 @@ type LoadState<T> =
 - Update `AGENTS.md` and `.opencode/docs/` when a durable project fact, convention or boundary changes.
 - Record an ADR in `.opencode/docs/decisions/` only for decisions with real long-term trade-offs; skip it for routine choices.
 - Do not create a new document or config file for a one-off task.
+
+## Refactoring
+
+For behavior-preserving refactors and migrations, use the `refactoring` skill (`/refactor`): capture a baseline, add characterization tests before moving code, keep public contracts unchanged, move in small verified steps and finish with `reviewer` and `verifier` for non-trivial work.

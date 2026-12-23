@@ -9,7 +9,7 @@
 - **`AGENTS.md` в корне проекта** — генерируется из фактов репозитория: стек, пакетный менеджер, готовые команды проверок, правила работы, ссылки на доки и чек-листы.
 - **Контекст проекта в `.opencode/docs/`** — архитектура, конвенции, дизайн-система, тестирование, reference patterns и правило минимального изменения, ADR, Definition of Done и чек-лист фронтенд-ревью. Не конфликтует с обычной папкой `docs/` проекта.
 - **Ревьюер и приёмка в чистом контексте** — read-only субагенты `reviewer` (`/review`) и `verifier` (`/verify`); после нетривиального изменения агент обязан прогнать ревью, исправить Blocker/Major, а затем независимо проверить результат по исходному ТЗ в реальном браузере (для UI) и указать вердикт с доказательствами.
-- **Повторяемые сценарии** — 11 команд (`/spec`, `/review`, `/verify`, `/fix`, `/test`, `/security`, `/a11y`, `/perf`, `/pr`, `/retro`, `/audit`) + 21 скилл под React-задачи, включая обязательную браузерную проверку UI.
+- **Повторяемые сценарии** — 12 команд (`/spec`, `/review`, `/verify`, `/fix`, `/refactor`, `/test`, `/security`, `/a11y`, `/perf`, `/pr`, `/retro`, `/audit`) + 22 скилла под React-задачи, включая браузерную проверку UI и безопасный рефакторинг.
 - **CLI без зависимостей** — `ai-kit create` (новый проект со стартовым шаблоном), `init` / `sync` с манифестом и защитой локальных правок, `doctor` для диагностики здоровья проекта.
 
 ## Быстрый старт
@@ -39,10 +39,10 @@ Git-hooks (`lefthook`: форматирование и lint на pre-commit, com
 # из корня репозитория my-ai-setup; target может быть существующим проектом или путём под новый
 node bin/ai-kit.mjs init /path/to/project
 
-# компактный профиль для большинства проектов: 13 базовых скиллов и 10 команд
+# компактный профиль для большинства проектов: 14 базовых скиллов и 11 команд
 node bin/ai-kit.mjs init /path/to/project --profile core
 
-# полный набор (21 скилл, 11 команд) — профиль по умолчанию
+# полный набор (22 скилла, 12 команд) — профиль по умолчанию
 node bin/ai-kit.mjs init /path/to/project --profile full
 ```
 
@@ -67,8 +67,8 @@ node bin/ai-kit.mjs create ../my-app
     ├── .ai-kit-manifest.json        # манифест кита: версия и хэши файлов
     ├── agents/reviewer.md           # read-only ревьюер кода (субагент)
     ├── agents/verifier.md           # read-only приёмка по ТЗ и браузерная проверка (субагент)
-    ├── commands/                    # /spec /review /verify /fix /test /security /a11y /perf /pr /retro /audit
-    ├── skills/                      # 21 скилл, см. раздел «Скиллы» ниже
+    ├── commands/                    # /spec /review /verify /fix /refactor /test /security /a11y /perf /pr /retro /audit
+    ├── skills/                      # 22 скилла, см. раздел «Скиллы» ниже
     └── docs/                        # architecture, conventions, design-system, testing, decisions, checklists
 ```
 
@@ -77,7 +77,7 @@ node bin/ai-kit.mjs create ../my-app
 1. Открой `AGENTS.md`: заполни `## Project map` реальными директориями, проверь команды (они взяты из `package.json`; для TypeScript-проекта с `tsconfig.json` без скрипта `typecheck` подставится `npx tsc --noEmit`, а для solution-style tsconfig с `references`, как в Vite-шаблоне, — `npx tsc -b`). Если чего-то не хватает — добавь скрипты `typecheck` / `lint` / `test` / `build`.
 2. Заполни `.opencode/docs/` тем, что уже знаешь о проекте: архитектура, конвенции, токены дизайн-системы, тесты. Пустые шаблоны — это приглашение зафиксировать факты, а не обязательство заполнить всё сразу.
 3. Закоммить `AGENTS.md` и `.opencode/` в репозиторий.
-4. Дальше работа идёт через команды OpenCode: `/spec <задача>`, реализация, `/review`, `/verify`, `/pr`.
+4. Дальше работа идёт через команды OpenCode: `/spec <задача>`, реализация, `/review`, `/verify`, `/refactor`, `/pr`.
 
 ## Команды OpenCode
 
@@ -87,6 +87,7 @@ node bin/ai-kit.mjs create ../my-app
 | `/review [scope]` | Запускает read-only субагента `reviewer` в чистом контексте; находки по severity с `file:line` |
 | `/verify [scope]` | Запускает read-only субагента `verifier`: проверка каждого acceptance criterion в реальном браузере/рантайме, вердикт PASS/FAIL/PARTIAL с доказательствами |
 | `/fix <баг>` | Воспроизведение → root cause → падающий регресс-тест → минимальный фикс → проверки |
+| `/refactor <target>` | Безопасный рефакторинг по `refactoring`: baseline → characterization-тесты → маленькие шаги с проверками → reviewer/verifier |
 | `/test <цель>` | Тесты по `testing-strategy`: выбрать уровень, покрыть поведение и edge-кейсы, прогнать проверки |
 | `/security <цель>` | Аудит безопасности по `frontend-security`: XSS, ссылки/редиректы, секреты, токены, third-party, PII |
 | `/a11y <цель>` | Аудит доступности (семантика, клавиатура, фокус, формы, ARIA, контраст) и исправления |
@@ -106,6 +107,7 @@ node bin/ai-kit.mjs create ../my-app
 - `perf-audit` — производительность: Core Web Vitals, ререндеры, бандл, изображения, шрифты, waterfalls.
 - `design-to-code` — макет (Pencil/Figma/скриншот) → токены → компоненты → состояния → визуальная сверка.
 - `readability-first` — читаемый код и мощная архитектура: осмысленные имена, ранние возвраты, разделение UI / бизнес-логики / данных / состояния / утилит, один смысл на файл, адаптация к существующим конвенциям, инкрементальный рефакторинг и обязательный self-review. Референсы: принципы, React-паттерны, рефакторинг легаси, примеры «плохо → хорошо».
+- `refactoring` — поведенчески-сохраняющий рефакторинг и миграции: инварианты и baseline, characterization-тесты до перемещения кода, маленькие проверяемые шаги, сохранение публичных контрактов, остановка при изменении поведения, финальные reviewer/verifier. Референс `characterization-tests.md`: где и как фиксировать текущее поведение pure rules, UI, API/storage и e2e с примерами.
 - `fsd-architecture` — Feature-Sliced Design v2.1: слои `app → pages → widgets → features → entities → shared`, слайсы, сегменты `ui/api/model/lib/config`, правило импортов, публичный API через `index.ts` без `export *`, стратегии cross-imports и `@x`, инкрементальная миграция. **Обязателен только вместе с `readability-first`**: FSD задаёт, где лежит код и какие импорты разрешены, `readability-first` — как этот код написан внутри модуля; в скилле есть таблица соответствия и правила разрешения кажущихся конфликтов.
 - `testing-strategy` — тесты по уровням (unit → hook → component → page → e2e), поведенческие тесты через RTL, MSW для сети, Playwright для критических сценариев, фабрики данных, детерминизм и борьба с флаки, regression-test-first. Референс: рецепты и настройка Vitest/RTL/MSW/Playwright.
 - `type-safety` — типы как контракт: без `any`/`as`/`@ts-ignore`, discriminated unions для состояний, exhaustive-проверки, валидация внешних данных (Zod/Valibot) на границах API/env/storage/URL, типизированные хуки, компоненты и ошибки, безопасное ужесточение tsconfig. Референс: TypeScript-паттерны.

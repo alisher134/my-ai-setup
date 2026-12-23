@@ -41,4 +41,5 @@
 - `pnpm run test:coverage` enforces global thresholds (lines/statements/functions ≥ 80%, branches ≥ 75%); add meaningful tests instead of lowering them.
 - `steiger` checks FSD boundaries (no higher-layer imports, no public-API sidesteps, slice naming) with the recommended config in `steiger.config.ts`.
 - Prefer the smallest sufficient change and reuse the patterns in `.opencode/docs/patterns.md`.
+- For behavior-preserving refactors and migrations, follow the `refactoring` skill (`/refactor`): baseline, characterization tests before moving code, small verified steps, then reviewer/verifier.
 - Conventional commits, small focused PRs; hooks enforce formatting, lint and commit messages locally.

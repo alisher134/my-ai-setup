@@ -46,7 +46,8 @@ Read only what is relevant to the task:
 - Read the relevant code and docs first; follow existing patterns and naming.
 - For any code you write, refactor or review, load and follow the `readability-first` skill: readable top-to-bottom files, clear responsibility boundaries, explicit names, no unnecessary abstraction.
 - If the project follows Feature-Sliced Design (layers `app`, `pages`, `widgets`, `features`, `entities`, `shared`), also load and follow the `fsd-architecture` skill. FSD rules and `readability-first` are mandatory together.
-- Apply the dedicated skill for the task: `testing-strategy` (tests), `type-safety` (types and contracts), `frontend-security` (security-sensitive work), `state-and-data` (state and data fetching), `forms-validation` (forms), `error-handling-observability` (errors, logging, analytics), `quality-gates` (tooling, CI, dependencies), `codebase-audit` (whole-project assessments), `design-system` (shared UI kit), `seo-and-i18n` (public and multilingual pages), `nextjs-app-router` (Next.js App Router projects).
+- Apply the dedicated skill for the task: `testing-strategy` (tests), `type-safety` (types and contracts), `frontend-security` (security-sensitive work), `state-and-data` (state and data fetching), `forms-validation` (forms), `error-handling-observability` (errors, logging, analytics), `quality-gates` (tooling, CI, dependencies), `codebase-audit` (whole-project assessments), `design-system` (shared UI kit), `seo-and-i18n` (public and multilingual pages), `nextjs-app-router` (Next.js App Router projects), `refactoring` (behavior-preserving refactors and migrations).
+- For refactors and migrations, load and follow the `refactoring` skill: preserve behavior and public contracts, add characterization tests before moving code, keep steps small and run checks after each step.
 - For user-visible work, load and follow the `ui-verification` skill after implementation and before reporting done: exercise the flow in a real browser, capture desktop/mobile and keyboard/focus evidence, check states, console/network and axe.
 - For multi-file or ambiguous work, write a short spec and plan first (`/spec`) and wait for approval.
 - Ask before adding dependencies, changing public APIs, or refactoring outside the task scope.
@@ -69,6 +70,7 @@ Read only what is relevant to the task:
 - `/review` — review current changes in a fresh context
 - `/verify [scope]` — independently verify acceptance criteria in a fresh context (browser/runtime evidence)
 - `/fix <bug>` — reproduce and fix a bug with a regression test
+- `/refactor <target>` — safe behavior-preserving refactor with characterization tests and small verified steps
 - `/test <target>` — write or improve tests for a feature, bug or file
 - `/security <target>` — frontend security audit of a page, feature or diff
 - `/a11y <target>` — accessibility audit

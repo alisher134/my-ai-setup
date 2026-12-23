@@ -18,6 +18,7 @@ const SKILLS = [
   'perf-audit',
   'design-to-code',
   'readability-first',
+  'refactoring',
   'fsd-architecture',
   'testing-strategy',
   'type-safety',
@@ -37,6 +38,7 @@ const COMMANDS = [
   'review',
   'verify',
   'fix',
+  'refactor',
   'test',
   'security',
   'a11y',
@@ -376,6 +378,23 @@ test('kit documents reference patterns and minimal-change rules', () => {
       `${id}: missing patterns reference`,
     );
   }
+});
+
+test('kit workflow requires safe refactoring with characterization tests', () => {
+  const template = readKit('AGENTS.md.template');
+  assert.match(template, /`refactoring` skill/);
+  assert.match(template, /\/refactor/);
+
+  const skill = readKit('.opencode/skills/refactoring/SKILL.md');
+  assert.match(skill, /characterization/i);
+  assert.match(skill, /preserve/i);
+  assert.match(skill, /references\/characterization-tests\.md/);
+
+  const command = readKit('.opencode/commands/refactor.md');
+  assert.match(command, /`refactoring` skill/);
+
+  assert.match(readKit('.opencode/skills/readability-first/SKILL.md'), /`refactoring` skill/);
+  assert.match(readKit('.opencode/docs/checklists/definition-of-done.md'), /Refactors preserve behavior/);
 });
 
 test('kit is self-contained: no superpowers, provider pins or local paths', () => {

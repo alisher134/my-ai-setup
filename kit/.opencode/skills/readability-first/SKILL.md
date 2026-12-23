@@ -99,7 +99,7 @@ Load and follow this skill when you:
 
 ## Working with existing code
 
-Use the full workflow in [Refactoring existing code](references/refactoring-existing-code.md):
+Use the full workflow in [Refactoring existing code](references/refactoring-existing-code.md). For multi-step refactors and migrations, combine it with the `refactoring` skill (baseline, characterization tests, small verified steps):
 
 1. Inspect architecture, conventions, dependencies and existing tests before editing.
 2. Follow established conventions when they are sound; adopt them even when a different style would be your personal preference.

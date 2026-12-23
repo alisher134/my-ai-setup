@@ -79,3 +79,4 @@ Summarize: what changed, files touched, checks run with results, UI verification
 - Leaving TODOs or placeholders in a delivered feature.
 - Claiming a UI is done without real browser/runtime evidence.
 - Adding speculative layers/slices, shared primitives, documents or a new styling system for a small feature.
+- Mixing a behavior change with a large behavior-preserving refactor; use the `refactoring` skill for structural moves.

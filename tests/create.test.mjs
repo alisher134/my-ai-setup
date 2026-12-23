@@ -100,6 +100,8 @@ test('create scaffolds a runnable starter with prefilled AGENTS.md and docs', (t
   assert.match(agents, /lefthook\.yml/);
   assert.match(agents, /\.opencode\/docs\/patterns\.md/);
   assert.match(agents, /smallest sufficient change/);
+  assert.match(agents, /`refactoring` skill/);
+  assert.match(agents, /\/refactor/);
   assert.equal(agents.includes('Replace this line with the real directory map'), false);
   assert.match(agents, /Libraries:.*MSW.*Playwright/);
   assert.match(agents, /`pnpm run test`/);

@@ -6,6 +6,7 @@ Use this before calling any task complete. Skip an item only with an explicit re
 
 - [ ] The change matches the agreed spec and acceptance criteria; nothing extra slipped in.
 - [ ] The diff is focused on one concern and does not rewrite unrelated code.
+- [ ] Refactors preserve behavior and are separated from feature/bug changes; characterization tests existed before moving code.
 - [ ] Existing patterns, components, hooks and tokens were reused; any new abstraction is justified.
 - [ ] No new dependency, public API change or architectural shift was added without approval.
 
