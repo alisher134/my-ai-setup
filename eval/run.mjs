@@ -14,9 +14,9 @@ const USAGE = `Usage:
   node eval/run.mjs --task <task.md> --out <dir> [options]
 
 Options:
-  --arms baseline,setup      Arms to run (default: baseline,setup)
+  --arms baseline,setup      Arms to run: baseline, setup, core, full or setup:<profile> (default: baseline,setup)
   --runs <n>                 Runs per arm (default: 1)
-  --profile full|core        Kit profile for the setup arm (default: full)
+  --profile full|core        Kit profile for the plain "setup" arm (default: full)
   --fixture <dir>            Overlay fixture files on the starter before the initial commit
   --model <provider/model>   OpenCode model (default: ${DEFAULT_MODEL})
   --timeout-ms <n>           Per-agent timeout in ms (default: 7200000)
@@ -82,11 +82,27 @@ function parseArgs(argv) {
   if (!Number.isInteger(opts.timeoutMs) || opts.timeoutMs < 1000) {
     throw new Error('--timeout-ms must be a positive integer.');
   }
+  const supportedArms = new Set(['baseline', 'setup', 'core', 'full']);
   for (const arm of opts.arms) {
-    if (!['baseline', 'setup'].includes(arm)) {
-      throw new Error(`Unknown arm "${arm}". Available: baseline, setup.`);
+    if (arm.startsWith('setup:')) {
+      const profile = arm.slice('setup:'.length);
+      if (!['core', 'full'].includes(profile)) {
+        throw new Error(`Unknown setup profile in arm "${arm}". Available profiles: core, full.`);
+      }
+      continue;
+    }
+    if (!supportedArms.has(arm)) {
+      throw new Error(`Unknown arm "${arm}". Available: baseline, setup, core, full, setup:<profile>.`);
     }
   }
+  const armSpecs = opts.arms.map((arm) => {
+    if (arm === 'baseline') return { name: 'baseline', kind: 'baseline', profile: null };
+    if (arm === 'setup') return { name: 'setup', kind: 'setup', profile: opts.profile };
+    if (arm === 'core' || arm === 'full') return { name: arm, kind: 'setup', profile: arm };
+    const profile = arm.slice('setup:'.length);
+    return { name: `setup-${profile}`, kind: 'setup', profile };
+  });
+  return { ...opts, armSpecs };
   if (!opts.out) {
     const stamp = new Date().toISOString().replace(/[:.]/g, '-');
     opts.out = path.join(os.tmpdir(), `ai-kit-eval-${stamp}`);
@@ -157,13 +173,13 @@ function createSetupProject(target, profile) {
   }
 }
 
-function prepareProject(target, arm, profile, runDir, fixture) {
+function prepareProject(target, arm, runDir, fixture) {
   if (fs.existsSync(target)) {
     throw new Error(`Project directory already exists: ${target}`);
   }
   fs.mkdirSync(path.dirname(target), { recursive: true });
-  if (arm === 'baseline') createBaselineProject(target);
-  else createSetupProject(target, profile);
+  if (arm.kind === 'baseline') createBaselineProject(target);
+  else createSetupProject(target, arm.profile);
 
   if (fixture) {
     fs.cpSync(fixture, target, { recursive: true, force: true });
@@ -473,10 +489,41 @@ function parseEvents(jsonlPath) {
   return stats;
 }
 
+function readSessionTokens(projectDir) {
+  const dbPath = path.join(os.homedir(), '.local/share/opencode/opencode.db');
+  if (!fs.existsSync(dbPath)) return { sessions: [], totals: null, error: 'opencode db not found' };
+  const escaped = projectDir.replace(/'/g, "''");
+  const sql = `SELECT id, parent_id AS parentId, agent, title, tokens_input AS input, tokens_output AS output, tokens_reasoning AS reasoning, tokens_cache_read AS cacheRead FROM session_v2 WHERE directory='${escaped}' ORDER BY time_created`;
+  const result = spawnSync('sqlite3', ['-json', dbPath, sql], { encoding: 'utf8' });
+  if (result.status !== 0) {
+    return {
+      sessions: [],
+      totals: null,
+      error: (result.stderr || result.error?.message || 'sqlite3 failed').trim(),
+    };
+  }
+  let sessions;
+  try {
+    sessions = result.stdout.trim() ? JSON.parse(result.stdout) : [];
+  } catch (error) {
+    return { sessions: [], totals: null, error: `invalid sqlite JSON: ${error.message}` };
+  }
+  const totals = { input: 0, output: 0, reasoning: 0, cacheRead: 0, total: 0 };
+  for (const session of sessions) {
+    totals.input += session.input ?? 0;
+    totals.output += session.output ?? 0;
+    totals.reasoning += session.reasoning ?? 0;
+    totals.cacheRead += session.cacheRead ?? 0;
+  }
+  totals.total = totals.input + totals.output + totals.reasoning;
+  return { sessions, totals, error: null };
+}
+
 function collectMetrics({ arm, run, taskPath, model, runDir, projectDir, baseSha, elapsedMs, rc }) {
   const events = parseEvents(path.join(runDir, 'run.jsonl'));
   const logs = parseProjectLogs(runDir);
   const source = measureSource(projectDir);
+  const sessionData = readSessionTokens(projectDir);
   const changes = fs.existsSync(path.join(runDir, 'changes.json'))
     ? JSON.parse(fs.readFileSync(path.join(runDir, 'changes.json'), 'utf8'))
     : [];
@@ -525,6 +572,9 @@ function collectMetrics({ arm, run, taskPath, model, runDir, projectDir, baseSha
     subagents: events.subagents,
     backgroundWaits: events.backgroundWaits,
     errors: events.errors,
+    sessions: sessionData.sessions,
+    sessionTokens: sessionData.totals,
+    sessionError: sessionData.error,
   };
 
   if (events.texts.length > 0) {
@@ -549,7 +599,8 @@ function main() {
     model: opts.model,
     profile: opts.profile,
     fixture: opts.fixture ? path.relative(repoRoot, opts.fixture) : null,
-    arms: opts.arms,
+    arms: opts.armSpecs.map((arm) => arm.name),
+    armProfiles: Object.fromEntries(opts.armSpecs.map((arm) => [arm.name, arm.profile])),
     runs: opts.runs,
     startedAt: new Date().toISOString(),
     kitVersion: JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8')).version,
@@ -558,20 +609,20 @@ function main() {
   fs.writeFileSync(path.join(opts.out, 'task.txt'), `${prompt}\n`);
 
   const allMetrics = [];
-  for (const arm of opts.arms) {
+  for (const arm of opts.armSpecs) {
     for (let run = 1; run <= opts.runs; run += 1) {
-      const runDir = path.join(opts.out, `${arm}-r${run}`);
+      const runDir = path.join(opts.out, `${arm.name}-r${run}`);
       const projectDir = path.join(runDir, 'project');
       fs.mkdirSync(runDir, { recursive: true });
 
-      log(`[${arm} r${run}] preparing project...`);
+      log(`[${arm.name} r${run}] preparing project...`);
       let baseSha;
       if (opts.resume && fs.existsSync(projectDir)) {
         const rev = runText('git', ['rev-parse', 'HEAD'], { cwd: projectDir });
         const first = runText('git', ['rev-list', '--max-parents=0', 'HEAD'], { cwd: projectDir });
         baseSha = first.status === 0 ? first.stdout.trim().split('\n')[0] : rev.stdout.trim();
       } else {
-        const prepared = prepareProject(projectDir, arm, opts.profile, runDir, opts.fixture);
+        const prepared = prepareProject(projectDir, arm, runDir, opts.fixture);
         baseSha = prepared.baseSha;
       }
 
@@ -585,7 +636,7 @@ function main() {
         timeoutMs: opts.timeoutMs,
         resume: opts.resume,
       });
-      log(`[${arm} r${run}] agent ${agent.skipped ? 'reused' : 'finished'} rc=${agent.rc} in ${(agent.elapsedMs / 1000).toFixed(1)}s`);
+      log(`[${arm.name} r${run}] agent ${agent.skipped ? 'reused' : 'finished'} rc=${agent.rc} in ${(agent.elapsedMs / 1000).toFixed(1)}s`);
 
       const validate = runLogged('pnpm', ['run', 'validate'], {
         cwd: projectDir,
@@ -605,7 +656,7 @@ function main() {
       captureChanges(projectDir, baseSha, runDir);
 
       const metrics = collectMetrics({
-        arm,
+        arm: arm.name,
         run,
         taskPath: opts.task,
         model: opts.model,
@@ -617,7 +668,7 @@ function main() {
       });
       allMetrics.push(metrics);
       log(
-        `[${arm} r${run}] validate=${metrics.valid} e2e=${metrics.e2eRc === 0} tests=${metrics.tests} files=${metrics.newFiles} tokens=${metrics.tokens.total} skills=${metrics.skills.length} subagents=${metrics.subagents.length}`,
+        `[${arm.name} r${run}] validate=${metrics.valid} e2e=${metrics.e2eRc === 0} tests=${metrics.tests} files=${metrics.newFiles} tokens=${metrics.tokens.total} allSessions=${metrics.sessionTokens?.total ?? 'n/a'} skills=${metrics.skills.length} subagents=${metrics.subagents.length}`,
       );
     }
   }

@@ -26,9 +26,16 @@ More tasks (larger features, other seeded bugs) can live in `eval/tasks/`; `run.
 ## Arms
 
 - `baseline` — copies `templates/react-vite/project` (no `.opencode/`, no `AGENTS.md`), renames `gitignore`, installs dependencies and creates an initial commit.
-- `setup` — runs `ai-kit create --profile full` with the current repo kit, installs dependencies and creates an initial commit.
+- `setup` — runs `ai-kit create --profile <profile>` (default `full`) with the current repo kit.
+- `core` / `full` — shorthand for `setup:core` / `setup:full`; output directories are `core-r1`, `full-r1`, etc.
+- `setup:<profile>` — explicit setup profile, e.g. `--arms setup:core`.
 
-Both arms get the same starter files, dependencies, Node/pnpm, model and prompt.
+Both arms get the same starter files, dependencies, Node/pnpm, model and prompt. Example profile comparison:
+
+```bash
+node eval/run.mjs --task eval/tasks/quick-notes-vague.md \
+  --arms full,core --runs 1 --out /path/to/eval-run
+```
 
 ## Isolation
 
@@ -49,7 +56,7 @@ opencode --standalone run --agent build --auto -m opencode-go/deepseek-v4.1-flas
 
 ## Notes and limitations
 
-- Subagent sessions (reviewer/verifier) run in separate sessions; their tokens are not in the parent JSONL. The harness reports parent token totals and lists subagent calls/waits separately.
+- Parent tokens come from JSONL `step_finish` events. The harness also queries the OpenCode SQLite `session_v2` table for the run's project directory and stores per-session tokens in `sessionTokens` / `sessions` (`sqlite3` must be available; otherwise `sessionError` is reported).
 - Single-run scores are noisy. Use `--runs 2` (or more) and blind/human rubric scoring before drawing strong conclusions.
 - The output directory contains full logs and projects; treat it as temporary unless you choose to keep it.
 - `--resume` skips re-running arms whose `run.rc` already exists, to resume after interruption; delete the run directory to force a fresh run.
