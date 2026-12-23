@@ -52,7 +52,7 @@ For multi-file or ambiguous work, wait for approval of the spec/plan before edit
 ## 6. Verify
 
 - Run the checks listed in `AGENTS.md` that are relevant to the change (typecheck, lint, test, build, e2e).
-- If a browser tool is available, open the changed screen, check console and network errors, and compare desktop and mobile layouts.
+- For user-visible changes, load and follow the `ui-verification` skill: verify the flow in a real browser, check desktop/mobile layouts, keyboard and focus, relevant states, persistence, console/network errors and axe, and keep concrete evidence.
 - Fix failures before reporting. If something cannot be verified, say so explicitly.
 
 ## 7. Independent review
@@ -61,12 +61,19 @@ For multi-file or ambiguous work, wait for approval of the spec/plan before edit
 - Verify each finding against the code and requirements before changing it: fix confirmed Blocker/Major issues with tests, push back with evidence on incorrect findings (see the `code-review` skill's review-feedback guidance), and ask the user when a product decision is needed.
 - Re-run the relevant checks after fixes and summarize the review outcome plus any deferred Minor findings in the final report.
 
-## 8. Report
+## 8. Independent acceptance verification
 
-Summarize: what changed, files touched, checks run with results, screenshots or manual verification notes, the independent review outcome, and remaining risks/follow-ups. Never say "done" without the verification evidence above.
+- After reviewer fixes and local checks pass, run the `verifier` subagent in a fresh context (or `/verify`) with the original request, acceptance criteria and scope.
+- Fix confirmed failures and any criterion marked `FAIL`, re-run the affected checks, and re-verify. Do not stop with a failing verdict.
+- Include the final `PASS`/`FAIL`/`PARTIAL` verdict, evidence and any `UNVERIFIED` items in the report.
+
+## 9. Report
+
+Summarize: what changed, files touched, checks run with results, UI verification evidence (screenshots or browser observations), the independent review outcome, the verifier verdict, and remaining risks/follow-ups. Never say "done" without the verification evidence above.
 
 ## Avoid
 
 - Rewriting surrounding code or renaming things outside the task.
 - Inventing API endpoints, fields or design decisions.
 - Leaving TODOs or placeholders in a delivered feature.
+- Claiming a UI is done without real browser/runtime evidence.

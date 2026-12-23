@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.11.0 — 2026-12-23
+
+- Added `ui-verification` skill (included in `core` and `full`): real-browser verification protocol for user-visible work — desktop/mobile screenshots, keyboard and focus, all UI states, persistence, console/network errors, axe and a visual polish pass. Reference `browser-recipes.md` with Playwright snippets (console/page errors, screenshots, axe, focus, broken storage, reduced motion).
+- Added read-only `verifier` subagent and `/verify` command (included in `core` and `full`): fresh-context acceptance verification against the original request and acceptance criteria with a `PASS`/`FAIL`/`PARTIAL` verdict and evidence per criterion; uses a real browser for UI work and never edits files.
+- Wired the quality loop into `AGENTS.md.template`, `frontend-feature`, `bugfix`, Definition of Done and the review checklist: implement → local checks → `ui-verification` (UI) → `reviewer` → fixes → `verifier` → report. `reviewer` now reviews against the original request and acceptance criteria when provided.
+- Starter docs mention the new verification flow; README updates skill/command counts (21 skills, 11 commands, 13 core skills, 10 core commands). Tests: 71.
+
 ## 0.10.1 — 2026-12-23
 
 - Clean `pnpm install` output for the `react-vite` starter:

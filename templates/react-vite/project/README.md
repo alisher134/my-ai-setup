@@ -50,7 +50,7 @@ scripts/        bundle budget check and git hook installer
 steiger.config.ts FSD architecture linter config
 lefthook.yml    pre-commit and commit-msg hooks
 commitlint.config.mjs Conventional Commits rules
-.opencode/      AI kit: skills, commands, reviewer, project docs
+.opencode/      AI kit: skills, commands, reviewer/verifier, project docs
 AGENTS.md       project instructions for AI agents
 ```
 
@@ -59,5 +59,5 @@ Architecture follows Feature-Sliced Design with `readability-first` rules: compo
 ## Next steps
 
 1. Fill `AGENTS.md` `Project map` if the structure changes and keep `.opencode/docs/` current (architecture, conventions, design system, testing).
-2. Use the OpenCode commands: `/spec`, `/test`, `/review`, `/audit`, `/pr`, `/retro`.
+2. Use the OpenCode commands: `/spec`, `/test`, `/review`, `/verify`, `/audit`, `/pr`, `/retro`.
 3. Commit the project with Conventional Commits and let CI run `pnpm run validate` + E2E on every pull request.

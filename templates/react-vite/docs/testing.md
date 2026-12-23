@@ -7,6 +7,8 @@
 - `pnpm run validate` — typecheck, lint, format check, Steiger FSD check, tests, build, bundle budget (CI quality job).
 - `pnpm run format` / `pnpm run format:check` — Oxfmt write / verify.
 - `pnpm run steiger` — FSD architecture linter (`steiger.config.ts`).
+
+For user-visible changes, also verify the app in a real browser with the `ui-verification` skill (desktop/mobile, keyboard/focus, states, console/network, axe). Non-trivial changes go through the `reviewer` first and then the independent `verifier` (`/verify`) after fixes.
 - `pnpm run check:bundle` — gzip budget: JS ≤ 130 kB, CSS ≤ 20 kB.
 
 ## Setup

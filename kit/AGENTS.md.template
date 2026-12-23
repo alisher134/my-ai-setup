@@ -46,6 +46,7 @@ Read only what is relevant to the task:
 - For any code you write, refactor or review, load and follow the `readability-first` skill: readable top-to-bottom files, clear responsibility boundaries, explicit names, no unnecessary abstraction.
 - If the project follows Feature-Sliced Design (layers `app`, `pages`, `widgets`, `features`, `entities`, `shared`), also load and follow the `fsd-architecture` skill. FSD rules and `readability-first` are mandatory together.
 - Apply the dedicated skill for the task: `testing-strategy` (tests), `type-safety` (types and contracts), `frontend-security` (security-sensitive work), `state-and-data` (state and data fetching), `forms-validation` (forms), `error-handling-observability` (errors, logging, analytics), `quality-gates` (tooling, CI, dependencies), `codebase-audit` (whole-project assessments), `design-system` (shared UI kit), `seo-and-i18n` (public and multilingual pages), `nextjs-app-router` (Next.js App Router projects).
+- For user-visible work, load and follow the `ui-verification` skill after implementation and before reporting done: exercise the flow in a real browser, capture desktop/mobile and keyboard/focus evidence, check states, console/network and axe.
 - For multi-file or ambiguous work, write a short spec and plan first (`/spec`) and wait for approval.
 - Ask before adding dependencies, changing public APIs, or refactoring outside the task scope.
 - Behavior changes need tests. UI work must cover loading, empty, error and edge states.
@@ -53,6 +54,7 @@ Read only what is relevant to the task:
 - Never leave placeholders, mock data, debug logs or disabled checks in delivered code.
 - Before saying "done", run the checks above and report exactly what you ran and what you could not verify.
 - For every non-trivial change (feature, bug fix, refactor), run the `reviewer` subagent in a fresh context (or `/review`) after local checks pass. Treat findings as claims to verify: fix confirmed Blocker/Major findings with tests, push back with evidence on findings that are wrong, and mention the review outcome in the final report.
+- After reviewer fixes, run the `verifier` subagent in a fresh context (or `/verify`) with the original request, acceptance criteria and scope. For UI work it verifies behavior in a real browser; fix confirmed failures, re-run checks and include the PASS/FAIL verdict with evidence in the final report. Never report done while a criterion is FAIL or UNVERIFIED without saying so.
 - Keep diffs small and focused; do not rewrite unrelated code.
 - Do not edit files under `.opencode/` unless the task is to change the AI setup itself.
 - Update docs and this file when durable project facts change.
@@ -63,6 +65,7 @@ Read only what is relevant to the task:
 
 - `/spec <task>` — turn a request into a concrete specification
 - `/review` — review current changes in a fresh context
+- `/verify [scope]` — independently verify acceptance criteria in a fresh context (browser/runtime evidence)
 - `/fix <bug>` — reproduce and fix a bug with a regression test
 - `/test <target>` — write or improve tests for a feature, bug or file
 - `/security <target>` — frontend security audit of a page, feature or diff

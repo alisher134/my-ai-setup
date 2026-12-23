@@ -30,10 +30,12 @@ const SKILLS = [
   'design-system',
   'seo-and-i18n',
   'nextjs-app-router',
+  'ui-verification',
 ];
 const COMMANDS = [
   'spec',
   'review',
+  'verify',
   'fix',
   'test',
   'security',
@@ -138,6 +140,10 @@ test('commands exist with descriptions and expected agent settings', () => {
   const reviewFm = frontmatter(fs.readFileSync(path.join(ocDir, 'commands/review.md'), 'utf8'));
   assert.match(reviewFm, /^agent:\s*reviewer$/m);
   assert.match(reviewFm, /^subagent:\s*true$/m);
+
+  const verifyFm = frontmatter(fs.readFileSync(path.join(ocDir, 'commands/verify.md'), 'utf8'));
+  assert.match(verifyFm, /^agent:\s*verifier$/m);
+  assert.match(verifyFm, /^subagent:\s*true$/m);
 });
 
 function listField(fm, field) {
@@ -174,6 +180,20 @@ test('reviewer agent is a read-only subagent', () => {
   assert.match(text, /file:line|file:line reference/i);
 });
 
+test('verifier agent is a read-only acceptance subagent', () => {
+  const text = fs.readFileSync(path.join(ocDir, 'agents/verifier.md'), 'utf8');
+  const fm = frontmatter(text);
+  assert.match(fm, /^description:\s*.+$/m);
+  assert.match(fm, /^mode:\s*subagent$/m);
+  assert.deepEqual(listField(fm, 'permissions'), [
+    { action: 'edit', resource: '*', effect: 'deny' },
+  ]);
+  assert.match(text, /acceptance/i);
+  assert.match(text, /PASS/);
+  assert.match(text, /FAIL/);
+  assert.match(text, /ui-verification/);
+});
+
 test('references between kit files resolve to existing skills, commands and docs', () => {
   const template = readKit('AGENTS.md.template');
   const commandFiles = fs
@@ -187,6 +207,7 @@ test('references between kit files resolve to existing skills, commands and docs
     'AGENTS.md.template',
     '.opencode/opencode.jsonc',
     '.opencode/agents/reviewer.md',
+    '.opencode/agents/verifier.md',
     ...COMMANDS.map((name) => `.opencode/commands/${name}.md`),
     ...SKILLS.map((id) => `.opencode/skills/${id}/SKILL.md`),
     ...DOCS.map((rel) => `.opencode/docs/${rel}`),
@@ -312,6 +333,30 @@ test('kit workflow requires an independent reviewer after non-trivial changes', 
       `${id}: missing reviewer requirement`,
     );
   }
+});
+
+test('kit workflow requires UI verification and an independent verifier', () => {
+  const template = readKit('AGENTS.md.template');
+  assert.match(template, /`verifier` subagent/);
+  assert.match(template, /`ui-verification` skill/);
+  assert.match(template, /\/verify/);
+
+  const feature = readKit('.opencode/skills/frontend-feature/SKILL.md');
+  assert.match(feature, /`ui-verification` skill/);
+  assert.match(feature, /`verifier` subagent/);
+
+  const bugfix = readKit('.opencode/skills/bugfix/SKILL.md');
+  assert.match(bugfix, /`ui-verification` skill/);
+  assert.match(bugfix, /`verifier` subagent/);
+
+  const dof = readKit('.opencode/docs/checklists/definition-of-done.md');
+  assert.match(dof, /`verifier`/);
+  assert.match(dof, /real browser/);
+
+  const verifier = readKit('.opencode/skills/ui-verification/SKILL.md');
+  assert.match(verifier, /axe/);
+  assert.match(verifier, /keyboard/i);
+  assert.match(verifier, /references\/browser-recipes\.md/);
 });
 
 test('kit is self-contained: no superpowers, provider pins or local paths', () => {

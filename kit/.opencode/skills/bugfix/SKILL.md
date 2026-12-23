@@ -41,8 +41,9 @@ If three attempts to fix the bug have not resolved it, stop editing code. Re-exa
 
 - Confirm the regression test now passes; run the project's relevant checks from `AGENTS.md` (typecheck, lint, tests, build when relevant).
 - For non-trivial fixes, run the `reviewer` subagent in a fresh context (or `/review`) after checks pass, verify its findings and resolve every confirmed Blocker/Major finding.
-- If the bug was visual or interactive, verify in a browser tool or describe the exact manual verification.
+- If the bug is visual or interactive, load and follow the `ui-verification` skill and confirm the fix in a real browser with desktop/mobile, keyboard/focus and console/network evidence.
+- After reviewer fixes, run the `verifier` subagent in a fresh context (or `/verify`) with the original bug report and reproduction steps; fix failures, re-run checks and report its verdict.
 
 ## 7. Report
 
-State: symptom, root cause with file:line, the fix, the failing-then-passing test, checks run, review outcome and any follow-up risks.
+State: symptom, root cause with file:line, the fix, the failing-then-passing test, checks run, browser verification evidence for UI bugs, review outcome, verifier verdict and any follow-up risks.

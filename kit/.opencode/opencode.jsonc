@@ -10,6 +10,7 @@
   // "model": "<provider>/<strong-model>",
   // "agents": {
   //   "reviewer": { "model": "<provider>/<model-from-another-family>" },
+  //   "verifier": { "model": "<provider>/<model-from-another-family>" },
   //   "explore": { "model": "<provider>/<fast-cheap-model>" }
   // },
   //

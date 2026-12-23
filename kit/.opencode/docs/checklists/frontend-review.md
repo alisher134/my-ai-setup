@@ -1,6 +1,6 @@
 # Frontend Review Checklist
 
-Reference for `/review`, the `reviewer` subagent and self-review. Not every item applies to every change — report only real, verified issues.
+Reference for `/review`, the `reviewer` subagent and self-review. Not every item applies to every change — report only real, verified issues. Acceptance against the original request and browser evidence are verified separately by `/verify` and the `verifier` subagent.
 
 ## Severity
 

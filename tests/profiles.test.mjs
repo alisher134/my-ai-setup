@@ -23,6 +23,7 @@ const CORE_SKILLS = [
   'state-and-data',
   'testing-strategy',
   'type-safety',
+  'ui-verification',
 ];
 
 function tmpDir(t, prefix) {
@@ -64,9 +65,10 @@ test('init --profile core installs only core skills and commands', (t) => {
     .readdirSync(path.join(target, '.opencode/commands'))
     .map((file) => file.replace(/\.md$/, ''))
     .sort();
-  assert.equal(commands.length, 9);
+  assert.equal(commands.length, 10);
   assert.equal(commands.includes('audit'), false);
   assert.equal(commands.includes('test'), true);
+  assert.equal(commands.includes('verify'), true);
 
   assert.equal(
     Object.keys(manifest.files).some((rel) => rel.startsWith('.opencode/skills/nextjs-app-router/')),
