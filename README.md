@@ -184,6 +184,7 @@ node bin/ai-kit.mjs --help
 
 - `kit/` — то, что устанавливается в проекты (`AGENTS.md.template`, `profiles.json`, `.opencode/`).
 - `templates/react-vite/` — стартовый шаблон проекта (`project/` + стартовые `docs/`).
+- `eval/` — воспроизводимый A/B-раннер и промпты задач (`node eval/run.mjs --task eval/tasks/quick-notes-vague.md --out <dir>`), см. `eval/README.md`.
 - `lib/detect.mjs` — определение стека, пакетного менеджера и команд проверок.
 - `lib/render.mjs` — рендер `AGENTS.md` из шаблона и профиля проекта.
 - `lib/kit.mjs` — список файлов кита и хэши.
