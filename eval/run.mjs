@@ -14,10 +14,11 @@ const USAGE = `Usage:
   node eval/run.mjs --task <task.md> --out <dir> [options]
 
 Options:
-  --arms baseline,setup      Arms to run: baseline, setup, core, full or setup:<profile> (default: baseline,setup)
+  --arms baseline,setup      Arms to run: baseline, setup, core, full, project or setup:<profile> (default: baseline,setup)
+  --source <dir>             Existing git repo for the "project" arm (cloned into the run dir)
   --runs <n>                 Runs per arm (default: 1)
   --profile full|core        Kit profile for the plain "setup" arm (default: full)
-  --fixture <dir>            Overlay fixture files on the starter before the initial commit
+  --fixture <dir>            Overlay fixture files on the starter/repo before the initial commit
   --model <provider/model>   OpenCode model (default: ${DEFAULT_MODEL})
   --timeout-ms <n>           Per-agent timeout in ms (default: 7200000)
   --resume                   Skip the agent run when run.rc already exists
@@ -36,6 +37,7 @@ function parseArgs(argv) {
     runs: 1,
     profile: 'full',
     fixture: null,
+    source: null,
     model: DEFAULT_MODEL,
     timeoutMs: 7_200_000,
     resume: false,
@@ -67,6 +69,7 @@ function parseArgs(argv) {
     else if (arg === '--runs') opts.runs = Number.parseInt(takeValue(), 10);
     else if (arg === '--profile') opts.profile = takeValue();
     else if (arg === '--fixture') opts.fixture = path.resolve(takeValue());
+    else if (arg === '--source') opts.source = path.resolve(takeValue());
     else if (arg === '--model') opts.model = takeValue();
     else if (arg === '--timeout-ms') opts.timeoutMs = Number.parseInt(takeValue(), 10);
     else throw new Error(`Unknown option: ${arg}`);
@@ -82,7 +85,7 @@ function parseArgs(argv) {
   if (!Number.isInteger(opts.timeoutMs) || opts.timeoutMs < 1000) {
     throw new Error('--timeout-ms must be a positive integer.');
   }
-  const supportedArms = new Set(['baseline', 'setup', 'core', 'full']);
+  const supportedArms = new Set(['baseline', 'setup', 'core', 'full', 'project']);
   for (const arm of opts.arms) {
     if (arm.startsWith('setup:')) {
       const profile = arm.slice('setup:'.length);
@@ -92,11 +95,18 @@ function parseArgs(argv) {
       continue;
     }
     if (!supportedArms.has(arm)) {
-      throw new Error(`Unknown arm "${arm}". Available: baseline, setup, core, full, setup:<profile>.`);
+      throw new Error(
+        `Unknown arm "${arm}". Available: baseline, setup, core, full, project, setup:<profile>.`,
+      );
     }
+  }
+  if (opts.arms.includes('project')) {
+    if (!opts.source) throw new Error('The "project" arm requires --source <git repo dir>.');
+    if (!fs.existsSync(opts.source)) throw new Error(`Source repo not found: ${opts.source}`);
   }
   const armSpecs = opts.arms.map((arm) => {
     if (arm === 'baseline') return { name: 'baseline', kind: 'baseline', profile: null };
+    if (arm === 'project') return { name: 'project', kind: 'project', profile: null };
     if (arm === 'setup') return { name: 'setup', kind: 'setup', profile: opts.profile };
     if (arm === 'core' || arm === 'full') return { name: arm, kind: 'setup', profile: arm };
     const profile = arm.slice('setup:'.length);
@@ -173,11 +183,58 @@ function createSetupProject(target, profile) {
   }
 }
 
-function prepareProject(target, arm, runDir, fixture) {
+function installDependencies(target, runDir) {
+  const installLog = path.join(runDir, 'install.log');
+  const install = runLogged('pnpm', ['install'], {
+    cwd: target,
+    env: process.env,
+    logFile: installLog,
+    timeout: 15 * 60_000,
+  });
+  if (install.status !== 0) fail(`pnpm install failed (${install.status})`, installLog);
+  return install;
+}
+
+function commitAll(target, message, runDir, logName) {
+  let result = runText('git', ['add', '-A'], { cwd: target });
+  if (result.status !== 0) fail(`git add failed: ${result.stderr}`, null);
+  const commitLog = path.join(runDir, logName);
+  const commit = runLogged(
+    'git',
+    ['-c', 'user.name=Eval Runner', '-c', 'user.email=eval@example.invalid', 'commit', '-q', '-m', message],
+    { cwd: target, env: process.env, logFile: commitLog, timeout: 120_000 },
+  );
+  if (commit.status !== 0) fail(`git commit failed (${commit.status})`, commitLog);
+  return commit;
+}
+
+function headOf(target) {
+  const result = runText('git', ['rev-parse', 'HEAD'], { cwd: target });
+  if (result.status !== 0) throw new Error(`git rev-parse failed: ${result.stderr}`);
+  return result.stdout.trim();
+}
+
+function prepareProject(target, arm, runDir, fixture, source) {
   if (fs.existsSync(target)) {
     throw new Error(`Project directory already exists: ${target}`);
   }
   fs.mkdirSync(path.dirname(target), { recursive: true });
+
+  if (arm.kind === 'project') {
+    const clone = runText('git', ['clone', '-q', '--local', source, target]);
+    if (clone.status !== 0) throw new Error(`git clone failed: ${clone.stderr}`);
+    runText('git', ['remote', 'remove', 'origin'], { cwd: target });
+
+    if (fixture) {
+      fs.cpSync(fixture, target, { recursive: true, force: true });
+    }
+    const install = installDependencies(target, runDir);
+    if (fixture) {
+      commitAll(target, 'chore: eval fixture', runDir, 'fixture-commit.log');
+    }
+    return { baseSha: headOf(target), install, commit: null };
+  }
+
   if (arm.kind === 'baseline') createBaselineProject(target);
   else createSetupProject(target, arm.profile);
 
@@ -188,38 +245,9 @@ function prepareProject(target, arm, runDir, fixture) {
   let result = runText('git', ['init', '-q', '-b', 'main'], { cwd: target });
   if (result.status !== 0) fail(`git init failed: ${result.stderr}`, null);
 
-  const installLog = path.join(runDir, 'install.log');
-  const install = runLogged('pnpm', ['install'], {
-    cwd: target,
-    env: process.env,
-    logFile: installLog,
-    timeout: 15 * 60_000,
-  });
-  if (install.status !== 0) fail(`pnpm install failed (${install.status})`, installLog);
-
-  result = runText('git', ['add', '-A'], { cwd: target });
-  if (result.status !== 0) fail(`git add failed: ${result.stderr}`, null);
-
-  const commitLog = path.join(runDir, 'init-commit.log');
-  const commit = runLogged(
-    'git',
-    [
-      '-c',
-      'user.name=Eval Runner',
-      '-c',
-      'user.email=eval@example.invalid',
-      'commit',
-      '-q',
-      '-m',
-      'chore: initial starter',
-    ],
-    { cwd: target, env: process.env, logFile: commitLog, timeout: 120_000 },
-  );
-  if (commit.status !== 0) fail(`initial commit failed (${commit.status})`, commitLog);
-
-  const baseShaResult = runText('git', ['rev-parse', 'HEAD'], { cwd: target });
-  if (baseShaResult.status !== 0) throw new Error(`git rev-parse failed: ${baseShaResult.stderr}`);
-  return { baseSha: baseShaResult.stdout.trim(), install, commit };
+  const install = installDependencies(target, runDir);
+  const commit = commitAll(target, 'chore: initial starter', runDir, 'init-commit.log');
+  return { baseSha: headOf(target), install, commit };
 }
 
 function makeIsolatedEnv(runDir) {
@@ -434,6 +462,7 @@ function parseProjectLogs(runDir) {
 function parseEvents(jsonlPath) {
   const stats = {
     steps: 0,
+    stepTokens: [],
     tokens: { input: 0, output: 0, reasoning: 0, cacheRead: 0, total: 0 },
     tools: {},
     skillCalls: [],
@@ -456,10 +485,17 @@ function parseEvents(jsonlPath) {
     if (event.type === 'step_finish') {
       stats.steps += 1;
       const tokens = event.part?.tokens ?? event.tokens ?? {};
-      stats.tokens.input += tokens.input ?? 0;
+      const stepInput = tokens.input ?? 0;
+      stats.tokens.input += stepInput;
       stats.tokens.output += tokens.output ?? 0;
       stats.tokens.reasoning += tokens.reasoning ?? 0;
       stats.tokens.cacheRead += tokens.cache?.read ?? 0;
+      stats.stepTokens.push({
+        input: stepInput,
+        output: tokens.output ?? 0,
+        reasoning: tokens.reasoning ?? 0,
+        cacheRead: tokens.cache?.read ?? 0,
+      });
     } else if (event.type === 'tool_use') {
       const part = event.part ?? {};
       const tool = part.tool ?? part.name ?? 'unknown';
@@ -536,6 +572,15 @@ function collectMetrics({ arm, run, taskPath, model, runDir, projectDir, baseSha
     ? JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
     : null;
 
+  const anomalyThreshold = 50000;
+  const anomalousSteps = events.stepTokens.filter((step) => step.input > anomalyThreshold);
+  const anomalyInput = anomalousSteps.reduce((total, step) => total + step.input, 0);
+  const cacheAnomaly = {
+    thresholdUncachedInput: anomalyThreshold,
+    steps: anomalousSteps.length,
+    uncachedInput: anomalyInput,
+    parentTotalWithoutAnomaly: events.tokens.total - anomalyInput,
+  };
   const metrics = {
     arm,
     run,
@@ -566,6 +611,7 @@ function collectMetrics({ arm, run, taskPath, model, runDir, projectDir, baseSha
     suppressionCount: source.suppressionCount,
     steps: events.steps,
     tokens: events.tokens,
+    cacheAnomaly,
     tools: events.tools,
     toolCalls: Object.values(events.tools).reduce((total, count) => total + count, 0),
     skills: events.skills,
@@ -600,6 +646,7 @@ function main() {
     model: opts.model,
     profile: opts.profile,
     fixture: opts.fixture ? path.relative(repoRoot, opts.fixture) : null,
+    source: opts.source ?? null,
     arms: opts.armSpecs.map((arm) => arm.name),
     armProfiles: Object.fromEntries(opts.armSpecs.map((arm) => [arm.name, arm.profile])),
     runs: opts.runs,
@@ -623,7 +670,7 @@ function main() {
         const first = runText('git', ['rev-list', '--max-parents=0', 'HEAD'], { cwd: projectDir });
         baseSha = first.status === 0 ? first.stdout.trim().split('\n')[0] : rev.stdout.trim();
       } else {
-        const prepared = prepareProject(projectDir, arm, runDir, opts.fixture);
+        const prepared = prepareProject(projectDir, arm, runDir, opts.fixture, opts.source);
         baseSha = prepared.baseSha;
       }
 
@@ -669,7 +716,7 @@ function main() {
       });
       allMetrics.push(metrics);
       log(
-        `[${arm.name} r${run}] validate=${metrics.valid} e2e=${metrics.e2eRc === 0} tests=${metrics.tests} files=${metrics.newFiles} tokens=${metrics.tokens.total} allSessions=${metrics.sessionTokens?.total ?? 'n/a'} skills=${metrics.skills.length} subagents=${metrics.subagents.length}`,
+        `[${arm.name} r${run}] validate=${metrics.valid} e2e=${metrics.e2eRc === 0} tests=${metrics.tests} files=${metrics.newFiles} tokens=${metrics.tokens.total} allSessions=${metrics.sessionTokens?.total ?? 'n/a'} skills=${metrics.skills.length} subagents=${metrics.subagents.length} cacheAnomalies=${metrics.cacheAnomaly.steps}`,
       );
     }
   }

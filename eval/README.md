@@ -20,6 +20,14 @@ Then read `summary.json` in the output directory. Each run has its project, raw 
 - `quick-notes-explicit.md` — the explicit checklist version from the first experiment.
 - `refactor-home-checks.md` — behavior-preserving refactor of the starter home page.
 - `bugfix-checklist.md` — seeded bug in the starter checklist counter; use with `--fixture eval/fixtures/bugfix-checklist`.
+- `stress-perf-list.md` — 800-row list with per-row `Intl.DateTimeFormat`; use with `--fixture eval/fixtures/stress-perf-list`.
+- `stress-security-xss.md` — XSS/open-redirect/token-storage fixture; use with `--fixture eval/fixtures/stress-security-xss`.
+- `stress-race-search.md` — stale async search response race; use with `--fixture eval/fixtures/stress-race-search`.
+- `pilot-priority-filter.md`, `pilot-storage-warning.md`, `pilot-summary-refactor.md` — feature, seeded bugfix and refactor on the pilot task-board repo (use `--arms project --source /path/to/pilot`; warning task uses `eval/fixtures/pilot-storage-warning`).
+- `nextjs-seo.md` — SEO metadata/robots/sitemap on an existing Next.js App Router repo (`--arms project --source ...`).
+- `form-feedback.md` — fixed-scope React Hook Form + Zod feature task used for `core` vs `full` repeats and blind scoring.
+
+The stress fixtures intentionally start with passing starter tests where possible so the defect is hidden until the prompt is investigated; `stress-perf-list` measures real browser timings.
 
 More tasks (larger features, other seeded bugs) can live in `eval/tasks/`; `run.mjs` does not depend on a task's subject. `--fixture` overlays files from a fixture directory onto the starter (for both arms) before the initial commit.
 
@@ -29,6 +37,7 @@ More tasks (larger features, other seeded bugs) can live in `eval/tasks/`; `run.
 - `setup` — runs `ai-kit create --profile <profile>` (default `full`) with the current repo kit.
 - `core` / `full` — shorthand for `setup:core` / `setup:full`; output directories are `core-r1`, `full-r1`, etc.
 - `setup:<profile>` — explicit setup profile, e.g. `--arms setup:core`.
+- `project` — clones an existing git repo with `--source <dir>`; use for real-project pilots, Next.js or seeded fixtures.
 
 Both arms get the same starter files, dependencies, Node/pnpm, model and prompt. Example profile comparison:
 
