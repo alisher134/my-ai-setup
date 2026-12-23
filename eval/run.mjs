@@ -556,7 +556,28 @@ function readSessionTokens(projectDir) {
   return { sessions, totals, error: null };
 }
 
-function collectMetrics({ arm, run, taskPath, model, runDir, projectDir, baseSha, elapsedMs, rc }) {
+// `opencode run` sends the message as plain text in v2.5.1 (it does not expand
+// project slash commands like the TUI does), so expand `.opencode/commands/<name>.md`
+// here before invoking the agent. This mirrors what a developer gets by typing
+// `/fix ...` in OpenCode.
+function expandSlashCommand(target, prompt) {
+  const match = prompt.match(/^\/([A-Za-z0-9_-]+)(?:\s+([\s\S]*))?$/);
+  if (!match) return { prompt, command: null };
+  const commandName = match[1];
+  const commandPath = path.join(target, '.opencode', 'commands', `${commandName}.md`);
+  if (!fs.existsSync(commandPath)) return { prompt, command: null };
+  const raw = fs.readFileSync(commandPath, 'utf8');
+  const body = raw.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n?/, '').trim();
+  const args = (match[2] ?? '').trim();
+  const expanded = body.includes('$ARGUMENTS')
+    ? body.replaceAll('$ARGUMENTS', args)
+    : args
+      ? `${body}\n\n${args}`
+      : body;
+  return { prompt: expanded, command: commandName };
+}
+
+function collectMetrics({ arm, run, taskPath, model, runDir, projectDir, baseSha, elapsedMs, rc, command = null }) {
   const events = parseEvents(path.join(runDir, 'run.jsonl'));
   const logs = parseProjectLogs(runDir);
   const source = measureSource(projectDir);
@@ -586,6 +607,7 @@ function collectMetrics({ arm, run, taskPath, model, runDir, projectDir, baseSha
     run,
     task: path.basename(taskPath),
     model,
+    command,
     kitVersion: manifest?.kitVersion ?? null,
     profile: manifest?.profile ?? null,
     elapsedSeconds: Number((elapsedMs / 1000).toFixed(1)),
@@ -674,17 +696,24 @@ function main() {
         baseSha = prepared.baseSha;
       }
 
+      const expanded = expandSlashCommand(projectDir, prompt);
+      if (expanded.command) {
+        fs.writeFileSync(path.join(runDir, 'prompt.txt'), `${expanded.prompt}\n`);
+      }
+
       const isolated = makeIsolatedEnv(runDir);
       const agent = runAgent({
         target: projectDir,
-        prompt,
+        prompt: expanded.prompt,
         model: opts.model,
         runDir,
         env: isolated.env,
         timeoutMs: opts.timeoutMs,
         resume: opts.resume,
       });
-      log(`[${arm.name} r${run}] agent ${agent.skipped ? 'reused' : 'finished'} rc=${agent.rc} in ${(agent.elapsedMs / 1000).toFixed(1)}s`);
+      log(
+        `[${arm.name} r${run}] agent ${agent.skipped ? 'reused' : 'finished'} rc=${agent.rc} in ${(agent.elapsedMs / 1000).toFixed(1)}s${expanded.command ? ` command=/${expanded.command}` : ''}`,
+      );
 
       const validate = runLogged('pnpm', ['run', 'validate'], {
         cwd: projectDir,
@@ -713,6 +742,7 @@ function main() {
         baseSha,
         elapsedMs: agent.elapsedMs,
         rc: agent.rc,
+        command: expanded.command,
       });
       allMetrics.push(metrics);
       log(

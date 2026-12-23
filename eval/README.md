@@ -56,6 +56,8 @@ The model is invoked as:
 opencode --standalone run --agent build --auto -m opencode-go/deepseek-v4.1-flash --format json "<task prompt>"
 ```
 
+`opencode run` v2.5.1 sends the message as plain text and does not expand project slash commands. If a task starts with `/name ...` and the run project has `.opencode/commands/name.md`, the harness expands that command (strips frontmatter, substitutes `$ARGUMENTS`, writes `prompt.txt`, records `command` in `metrics.json`) before invoking the model. This matches typing the command in OpenCode; arms without the command file (for example `baseline`, or a project arm running an older kit) receive the raw prompt.
+
 ## Root metrics
 
 - wall time, wall-clock steps and parent tokens (`input`, `output`, `reasoning`, `cache.read`) from JSONL `step_finish` events;

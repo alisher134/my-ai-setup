@@ -1,9 +1,9 @@
 # Capability Suite — Pilot, Stress, Next.js, Core/Full, Team
 
-Date: 2026-12-23
-Kit: `my-ai-setup@0.14.0` (pilot task-board repo was synced to 0.14.0 before cloning)
+Date: 2026-12-23 (sections 1–5 on `0.14.0`; follow-up in section 6 on `0.15.0`)
+Kit: `my-ai-setup@0.14.0` for sections 1–5 (pilot task-board repo synced to 0.14.0 before cloning), `0.15.0` for section 6
 Model: `opencode-go/deepseek-v4.1-flash` for all runs and subagents
-Harness: [`eval/run.mjs`](../eval/run.mjs), new `project` arm (`--source`) and per-step cache-anomaly tracking
+Harness: [`eval/run.mjs`](../eval/run.mjs), `project` arm (`--source`), per-step cache-anomaly tracking, and (added in section 6) project slash-command expansion
 
 ## 1. Real-project pilot (`/Users/alisher134/Desktop/test` clone)
 
@@ -86,7 +86,28 @@ Simulated a bare shared repo with two clones and a synthetic kit update `0.15.0`
 - A `sync --force`: accepted the managed update (`0.15.0`), doctor 13 ok, project-owned notes still preserved.
 - Global skills smoke: with `~/.agents/skills/global-team-skill/SKILL.md` present, OpenCode listed both the global skill and project kit skills (`readability-first`, `refactoring`, etc.). Global and project skills coexist in a normal environment; this is why the eval harness isolates fake `HOME` for clean measurements.
 
-Limitations: this is a CLI/git simulation, not two people editing simultaneously in OpenCode; `0.15.0` was a temp copy, not a published release.
+Limitations: this is a CLI/git simulation, not two people editing simultaneously in OpenCode; `0.15.0` was a temp copy at the time of the test (it became the published release in section 6).
+
+## 6. Follow-up on `0.15.0`: risk-tier closing gate, docs ownership, command expansion
+
+Two gaps from sections 1–5 were addressed and re-tested on `my-ai-setup@0.15.0` (commit `ea26e55`, published to npm, pilot synced at `e0f31be`, doctor 13 ok; kit tests 76/76):
+
+1. **Risk-tier closing gate + `/finish`.** Replaced the vague "non-trivial" rule with an explicit default:
+   - **Tier 2 (default):** user-visible/UI/a11y, persistence/storage/network/async state, auth/security, routing/public API, dependency/tooling/config, >2 files, or uncertainty → fresh-context `reviewer` after checks, fixes for confirmed Blocker/Major, then fresh-context `verifier` with the original request and acceptance criteria.
+   - **Tier 1 (fast path only):** docs/copy-only, test-only, or ≤2 files with no behavior/UI/data impact, still checked and justified.
+   - Wired into `AGENTS.md.template`, `frontend-feature`, `bugfix`, `refactoring`, Definition of Done, README and starter docs.
+2. **`.opencode/docs/` ownership.** Kit-managed files under `.opencode/` remain off-limits unless changing the AI setup, while `.opencode/docs/` is explicitly project-owned and should be updated when durable facts change.
+3. **Harness bug found while re-testing:** `opencode run` v2.5.1 sends the prompt as plain text and does not expand project slash commands (unlike the TUI). The earlier `/fix` runs therefore showed the model only `/fix …`, never `/fix.md`'s "Follow the `bugfix` skill" instructions. A probe in `cmd-expansion-test` confirmed this, and `eval/run.mjs` now expands `.opencode/commands/<name>.md` (strips frontmatter, substitutes `$ARGUMENTS`, writes `prompt.txt`, records `command`). This explains part of the earlier "0 skills" observations; the closing-gate result below still shows the rule works from `AGENTS.md` alone.
+
+| Rerun | Time | Parent / all tokens | Command / skills | Subagents | Checks | Outcome |
+| --- | --- | --- | --- | --- | --- | --- |
+| Race (`stress-race-search`, old harness, raw `/fix`) | 231.3 s | 22,134 / 84,051 | `/fix` not expanded; **0 skills** | reviewer + verifier | 3 tests, 100% coverage, validate + e2e 2/2 | **Gate worked from `AGENTS.md` alone**: reviewer + verifier ran (verifier checked browser desktop/mobile; PASS). Agent verified fail-before/pass-after by stashing the fix; 2 files changed. |
+| Pilot bugfix (`pilot-storage-warning`, plain prompt, 0.15.0 clone) | 315.8 s | 57,796 / 119,388 | no command; `bugfix`, `readability-first`, `ui-verification` | reviewer + verifier | 22 tests, e2e 3/3, validate PASS, bundle 102.98 kB / 130 kB | **PASS.** Reviewer no Blocker/Major (two doc nits fixed); **updated `.opencode/docs/architecture.md` and `testing.md`**; verifier PASS all criteria. Browser checked desktop 1280×800 and mobile 375×812, console/overflow clean. |
+| Race (`stress-race-search`, expanded `/fix`) | 417.9 s | 65,902 / 168,385 | `fix`; `bugfix`, `readability-first`, `fsd-architecture`, `ui-verification` | reviewer + verifier | 3 tests, 100% coverage, validate + e2e 2/2 | **PASS.** `bugfix` skill loaded, reviewer no Blocker/Major, verifier PASS with production-preview browser check (desktop/mobile, axe 0, no console errors); 0 cache anomalies. |
+
+Cost of the gate: fixing the same pilot bug took 43.2 s / 19.8k parent tokens on 0.14.0 without independent checks, versus 315.8 s / 57.8k parent tokens on 0.15.0 with reviewer, verifier, browser evidence and docs updates. The race fix went from 61.8 s / 23.7k parent to 417.9 s / 65.9k parent with the full loop. The extra cost buys independent acceptance evidence, browser verification and (for the pilot bugfix) documentation updates.
+
+Eval-hygiene note: during the pilot bugfix rerun, the agent found and stopped a leftover Playwright preview server on port 4173 from the earlier `form-feedback/full-r2` run before its own e2e could start. The rerun's e2e log shows the correct project's tests (3/3); this is a harness cleanup concern, not a kit defect. No listener remained afterward.
 
 ## Overall capability verdict
 
@@ -99,12 +120,13 @@ Limitations: this is a CLI/git simulation, not two people editing simultaneously
 - Next.js App Router init/detection and loading `nextjs-app-router` + `seo-and-i18n`; build verified manually.
 - `/retro` proposes then applies only confirmed project lessons after user confirmation.
 - No cache anomalies in the 4 form runs; harness now measures per-step uncached input.
+- On 0.15.0, the risk-tier closing gate forced reviewer + verifier on small async/storage fixes even with no skill loaded, and expanded `/fix` loaded `bugfix` + reviewer + verifier; `.opencode/docs/` was updated by the agent. 3/3 follow-up runs passed validate/e2e with 0 cache anomalies.
 
 **Limits and gaps exposed:**
-- Small bugfix/race tasks can bypass skill loading and reviewer/verifier entirely (2 of 6 new code runs had 0 skills/subagents), and Next.js task skipped verifier; the “non-trivial” rule is not enforced. Next.js fixture also had no test/e2e scripts, so harness checks failed by construction.
-- Some runs did not update project docs/AGENTS; performance task kept an oxlint warning; verifier/reviewer remain same-model and limited to Chromium; no live screen reader.
+- On 0.14.0, small bugfix/race tasks could bypass skill loading and reviewer/verifier (2 of 6 new code runs had 0 skills/subagents), and the Next.js task skipped verifier; the "non-trivial" rule was not enforced. Section 6 shows the 0.15.0 risk-tier gate fixes the reviewer/verifier bypass and command expansion fixes the `/fix` skill-loading bypass. Next.js was not rerun on 0.15.0 and its fixture still lacks test/e2e scripts, so its harness checks remain a fixture limitation.
+- Some 0.14.0 runs did not update project docs/AGENTS; performance task kept an oxlint warning; verifier/reviewer remain same-model and limited to Chromium; no live screen reader. On 0.15.0 the pilot bugfix did update project docs.
 - Blind stats are n=2 per profile, one judge; full has high variance in time/tests; no definitive cost advantage for core (slightly fewer tokens/time but less coverage).
-- Team test is simulated; no real multi-person concurrent session or published kit upgrade.
+- Team test is simulated; no real multi-person concurrent session or published kit upgrade at the time of the test (`0.15.0` is now published).
 
 ## Artifacts
 
@@ -114,4 +136,5 @@ Root: `/private/var/folders/by/l3c6qg9x7gx3vtnd8hyqvxmm0000gn/T/opencode/ai-kit-
 - `stress-perf/`, `stress-security/`, `stress-race/`
 - `form-feedback/` (4 runs), `blind/` + `blind-mapping.json` + `blind-judge.jsonl`
 - `team-test/`, `pilot-retro-proposal.jsonl`, `pilot-retro-apply.jsonl`
-- `batch1.log`, `batch2.log`
+- `race-gate-test/`, `pilot-bugfix-expanded/`, `stress-race-expanded/`, `cmd-expansion-test/`
+- `batch1.log`, `batch2.log`, `fix-expanded.log`
