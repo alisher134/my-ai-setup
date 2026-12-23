@@ -75,8 +75,7 @@ Useful techniques:
 - Re-run all relevant checks and compare with the baseline; report exact commands and results.
 - For user-visible changes, load `ui-verification` and verify the same flows and states in a real browser (desktop/mobile, keyboard/focus, console/network, axe).
 - Confirm characterization tests are still unchanged and passing; if a test needed an update, stop and confirm whether the contract intentionally changed.
-- Run the `reviewer` subagent in a fresh context (or `/review`) for non-trivial refactors; verify findings and fix confirmed Blocker/Major issues.
-- After reviewer fixes, run the `verifier` subagent (or `/verify`) with the original request and the behavior-preservation invariants as acceptance criteria.
+- Apply the closing gate from `AGENTS.md` (refactors are Tier 2 by default): run the `reviewer` subagent in a fresh context (or `/review`), verify findings and fix confirmed Blocker/Major issues; then run the `verifier` subagent (or `/verify`) with the original request and the behavior-preservation invariants as acceptance criteria. Use `/finish` to run the full gate.
 - If a step fails repeatedly, follow `bugfix`/systematic debugging instead of piling on more structural changes.
 
 ## 7. Report

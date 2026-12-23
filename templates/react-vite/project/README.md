@@ -60,5 +60,5 @@ Architecture follows Feature-Sliced Design with `readability-first` rules: compo
 ## Next steps
 
 1. Fill `AGENTS.md` `Project map` if the structure changes and keep `.opencode/docs/` current (architecture, conventions, design system, testing, patterns, lessons after `/retro`).
-2. Use the OpenCode commands: `/spec`, `/test`, `/review`, `/verify`, `/refactor`, `/audit`, `/pr`, `/retro`.
+2. Use the OpenCode commands: `/spec`, `/test`, `/finish`, `/review`, `/verify`, `/refactor`, `/audit`, `/pr`, `/retro`.
 3. Commit the project with Conventional Commits and let CI run `pnpm run validate` + E2E on every pull request.

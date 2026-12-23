@@ -37,7 +37,7 @@ Use this before calling any task complete. Skip an item only with an explicit re
 - [ ] Tests pass locally; a bug fix includes a regression test that failed before the fix.
 - [ ] Relevant checks from `AGENTS.md` were run and their exact results are reported.
 - [ ] User-visible changes were verified in a real browser (desktop and mobile, keyboard/focus, states, console/network, axe) with concrete evidence.
-- [ ] A non-trivial change passed the independent `verifier` check against the original request; failures were fixed and remaining `UNVERIFIED` items are stated.
+- [ ] Closing gate recorded: Tier 2 changes ran fresh-context `reviewer` and `verifier` with verdicts/evidence; Tier 1 applies only to docs/copy/test-only or ≤2-file non-behavioral changes and states why.
 - [ ] Anything that could not be verified is stated explicitly.
 
 ## Delivery

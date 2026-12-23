@@ -8,8 +8,8 @@
 
 - **`AGENTS.md` в корне проекта** — генерируется из фактов репозитория: стек, пакетный менеджер, готовые команды проверок, правила работы, ссылки на доки и чек-листы.
 - **Контекст проекта в `.opencode/docs/`** — архитектура, конвенции, дизайн-система, тестирование, reference patterns и правило минимального изменения, lessons learned (подтверждённые `/retro`), ADR, Definition of Done и чек-лист фронтенд-ревью. Не конфликтует с обычной папкой `docs/` проекта.
-- **Ревьюер и приёмка в чистом контексте** — read-only субагенты `reviewer` (`/review`) и `verifier` (`/verify`); после нетривиального изменения агент обязан прогнать ревью, исправить Blocker/Major, а затем независимо проверить результат по исходному ТЗ в реальном браузере (для UI) и указать вердикт с доказательствами.
-- **Повторяемые сценарии** — 12 команд (`/spec`, `/review`, `/verify`, `/fix`, `/refactor`, `/test`, `/security`, `/a11y`, `/perf`, `/pr`, `/retro`, `/audit`) + 22 скилла под React-задачи, включая браузерную проверку UI и безопасный рефакторинг.
+- **Ревьюер и приёмка в чистом контексте** — read-only субагенты `reviewer` (`/review`) и `verifier` (`/verify`), а также `/finish` — closing gate по risk-tier: Tier 2 (UI, хранение/сеть/состояние, безопасность, публичные контракты, >2 файлов или сомнения) обязателен с reviewer + verifier; Tier 1 — только docs/copy/test-only или ≤2 файла без изменения поведения.
+- **Повторяемые сценарии** — 13 команд (`/spec`, `/review`, `/verify`, `/finish`, `/fix`, `/refactor`, `/test`, `/security`, `/a11y`, `/perf`, `/pr`, `/retro`, `/audit`) + 22 скилла под React-задачи, включая браузерную проверку UI и безопасный рефакторинг.
 - **CLI без зависимостей** — `ai-kit create` (новый проект со стартовым шаблоном), `init` / `sync` с манифестом и защитой локальных правок, `doctor` для диагностики здоровья проекта.
 
 ## Быстрый старт
@@ -39,10 +39,10 @@ Git-hooks (`lefthook`: форматирование и lint на pre-commit, com
 # из корня репозитория my-ai-setup; target может быть существующим проектом или путём под новый
 node bin/ai-kit.mjs init /path/to/project
 
-# компактный профиль для большинства проектов: 14 базовых скиллов и 11 команд
+# компактный профиль для большинства проектов: 14 базовых скиллов и 12 команд
 node bin/ai-kit.mjs init /path/to/project --profile core
 
-# полный набор (22 скилла, 12 команд) — профиль по умолчанию
+# полный набор (22 скилла, 13 команд) — профиль по умолчанию
 node bin/ai-kit.mjs init /path/to/project --profile full
 ```
 
@@ -67,7 +67,7 @@ node bin/ai-kit.mjs create ../my-app
     ├── .ai-kit-manifest.json        # манифест кита: версия и хэши файлов
     ├── agents/reviewer.md           # read-only ревьюер кода (субагент)
     ├── agents/verifier.md           # read-only приёмка по ТЗ и браузерная проверка (субагент)
-    ├── commands/                    # /spec /review /verify /fix /refactor /test /security /a11y /perf /pr /retro /audit
+    ├── commands/                    # /spec /review /verify /finish /fix /refactor /test /security /a11y /perf /pr /retro /audit
     ├── skills/                      # 22 скилла, см. раздел «Скиллы» ниже
     └── docs/                        # architecture, conventions, design-system, testing, decisions, checklists
 ```
@@ -77,7 +77,7 @@ node bin/ai-kit.mjs create ../my-app
 1. Открой `AGENTS.md`: заполни `## Project map` реальными директориями, проверь команды (они взяты из `package.json`; для TypeScript-проекта с `tsconfig.json` без скрипта `typecheck` подставится `npx tsc --noEmit`, а для solution-style tsconfig с `references`, как в Vite-шаблоне, — `npx tsc -b`). Если чего-то не хватает — добавь скрипты `typecheck` / `lint` / `test` / `build`.
 2. Заполни `.opencode/docs/` тем, что уже знаешь о проекте: архитектура, конвенции, токены дизайн-системы, тесты. Пустые шаблоны — это приглашение зафиксировать факты, а не обязательство заполнить всё сразу.
 3. Закоммить `AGENTS.md` и `.opencode/` в репозиторий.
-4. Дальше работа идёт через команды OpenCode: `/spec <задача>`, реализация, `/review`, `/verify`, `/refactor`, `/pr`.
+4. Дальше работа идёт через команды OpenCode: `/spec <задача>`, реализация, `/finish`, `/pr`.
 
 ## Команды OpenCode
 
@@ -86,7 +86,8 @@ node bin/ai-kit.mjs create ../my-app
 | `/spec <задача>` | В агенте `plan`: спека с целью, scope, acceptance criteria, UI-состояниями, контрактами, планом и тестами |
 | `/review [scope]` | Запускает read-only субагента `reviewer` в чистом контексте; находки по severity с `file:line`. Можно указать фокус `a11y` / `security` / `performance` / `architecture` / `tests` — reviewer загрузит профильный скилл |
 | `/verify [scope]` | Запускает read-only субагента `verifier`: проверка каждого acceptance criterion в реальном браузере/рантайме, вердикт PASS/FAIL/PARTIAL с доказательствами |
-| `/fix <баг>` | Воспроизведение → root cause → падающий регресс-тест → минимальный фикс → проверки |
+| `/finish [scope]` | Closing gate: проверки → risk tier (Tier 2 по умолчанию) → при необходимости reviewer, исправления и verifier → отчёт с доказательствами |
+| `/fix <баг>` | Воспроизведение → root cause → падающий регресс-тест → минимальный фикс → checks → closing gate |
 | `/refactor <target>` | Безопасный рефакторинг по `refactoring`: baseline → characterization-тесты → маленькие шаги с проверками → reviewer/verifier |
 | `/test <цель>` | Тесты по `testing-strategy`: выбрать уровень, покрыть поведение и edge-кейсы, прогнать проверки |
 | `/security <цель>` | Аудит безопасности по `frontend-security`: XSS, ссылки/редиректы, секреты, токены, third-party, PII; для нетривиальных — свежая reviewer-линза |

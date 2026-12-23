@@ -37,6 +37,7 @@ const COMMANDS = [
   'spec',
   'review',
   'verify',
+  'finish',
   'fix',
   'refactor',
   'test',
@@ -396,6 +397,29 @@ test('kit workflow requires safe refactoring with characterization tests', () =>
 
   assert.match(readKit('.opencode/skills/readability-first/SKILL.md'), /`refactoring` skill/);
   assert.match(readKit('.opencode/docs/checklists/definition-of-done.md'), /Refactors preserve behavior/);
+});
+
+test('kit defines the risk-tier closing gate and project-owned docs', () => {
+  const template = readKit('AGENTS.md.template');
+  assert.match(template, /Closing gate:/);
+  assert.match(template, /Tier 2 \(default\)/);
+  assert.match(template, /\/finish/);
+  assert.match(template, /\.opencode\/docs\/` are project-owned/i);
+
+  const finish = readKit('.opencode/commands/finish.md');
+  assert.match(finish, /Tier 2 \(default\)/);
+  assert.match(finish, /Tier 1/);
+  assert.match(finish, /reviewer/);
+  assert.match(finish, /verifier/);
+
+  assert.match(readKit('.opencode/skills/frontend-feature/SKILL.md'), /closing gate/i);
+  assert.match(readKit('.opencode/skills/bugfix/SKILL.md'), /closing gate/i);
+  assert.match(readKit('.opencode/skills/bugfix/SKILL.md'), /Tier 2/);
+  assert.match(readKit('.opencode/skills/refactoring/SKILL.md'), /closing gate/i);
+  assert.match(
+    readKit('.opencode/docs/checklists/definition-of-done.md'),
+    /Closing gate recorded/,
+  );
 });
 
 test('kit protects untrusted context, records lessons and offers specialist review lanes', () => {

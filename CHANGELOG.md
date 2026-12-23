@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.15.0 — 2026-12-23
+
+- Replaced the vague "non-trivial" review rule with an explicit risk-tier closing gate:
+  - **Tier 2 (default):** any user-visible/UI/a11y change, persistence/storage/network/async state, auth/security, routing/public API, dependency/tooling/config change, more than 2 files, or any uncertainty → fresh-context `reviewer` after checks (fix Blocker/Major) then fresh-context `verifier` with the original request and acceptance criteria.
+  - **Tier 1 (fast path only):** docs/copy-only, test-only, or a tiny ≤2-file change with no behavior/UI/data impact; still runs checks and must state why Tier 1 applies.
+  - Added `/finish [scope]` command to run the closing gate; wired into `AGENTS.md.template`, `frontend-feature`, `bugfix`, `refactoring`, Definition of Done, README and starter conventions.
+- Clarified `.opencode` ownership: kit-managed files (agents, commands, skills, opencode config, manifest) stay untouched unless changing the AI setup itself, while `.opencode/docs/` is project-owned and should be updated when durable facts change.
+- Commands: 13 total (12 core, 13 full); tests: 76.
+
 ## 0.14.0 — 2026-12-23
 
 - Hardened agent context against prompt injection and secret leakage:

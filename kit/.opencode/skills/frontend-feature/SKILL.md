@@ -58,15 +58,15 @@ For multi-file or ambiguous work, wait for approval of the spec/plan before edit
 
 ## 7. Independent review
 
-- For every non-trivial feature or change, launch the `reviewer` subagent in a fresh context (or run `/review`) after local checks pass.
+- Follow the closing gate in `AGENTS.md`; user-visible work is always **Tier 2** (default). Launch the `reviewer` subagent in a fresh context (or run `/review`) after local checks pass.
 - Verify each finding against the code and requirements before changing it: fix confirmed Blocker/Major issues with tests, push back with evidence on incorrect findings (see the `code-review` skill's review-feedback guidance), and ask the user when a product decision is needed.
 - Re-run the relevant checks after fixes and summarize the review outcome plus any deferred Minor findings in the final report.
 
 ## 8. Independent acceptance verification
 
-- After reviewer fixes and local checks pass, run the `verifier` subagent in a fresh context (or `/verify`) with the original request, acceptance criteria and scope.
+- For Tier 2 changes, after reviewer fixes and local checks pass, run the `verifier` subagent in a fresh context (or `/verify`) with the original request, acceptance criteria and scope.
 - Fix confirmed failures and any criterion marked `FAIL`, re-run the affected checks, and re-verify. Do not stop with a failing verdict.
-- Include the final `PASS`/`FAIL`/`PARTIAL` verdict, evidence and any `UNVERIFIED` items in the report.
+- Include the final `PASS`/`FAIL`/`PARTIAL` verdict, evidence and any `UNVERIFIED` items in the report. Use `/finish` to run the full closing gate.
 
 ## 9. Report
 
