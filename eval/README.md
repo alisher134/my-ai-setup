@@ -19,8 +19,9 @@ Then read `summary.json` in the output directory. Each run has its project, raw 
 - `quick-notes-vague.md` — same vague Quick Notes prompt used in previous experiments.
 - `quick-notes-explicit.md` — the explicit checklist version from the first experiment.
 - `refactor-home-checks.md` — behavior-preserving refactor of the starter home page.
+- `bugfix-checklist.md` — seeded bug in the starter checklist counter; use with `--fixture eval/fixtures/bugfix-checklist`.
 
-More tasks (bugfix fixtures, larger features) can live in `eval/tasks/`; `run.mjs` does not depend on a task's subject.
+More tasks (larger features, other seeded bugs) can live in `eval/tasks/`; `run.mjs` does not depend on a task's subject. `--fixture` overlays files from a fixture directory onto the starter (for both arms) before the initial commit.
 
 ## Arms
 

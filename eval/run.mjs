@@ -17,6 +17,7 @@ Options:
   --arms baseline,setup      Arms to run (default: baseline,setup)
   --runs <n>                 Runs per arm (default: 1)
   --profile full|core        Kit profile for the setup arm (default: full)
+  --fixture <dir>            Overlay fixture files on the starter before the initial commit
   --model <provider/model>   OpenCode model (default: ${DEFAULT_MODEL})
   --timeout-ms <n>           Per-agent timeout in ms (default: 7200000)
   --resume                   Skip the agent run when run.rc already exists
@@ -34,6 +35,7 @@ function parseArgs(argv) {
     arms: ['baseline', 'setup'],
     runs: 1,
     profile: 'full',
+    fixture: null,
     model: DEFAULT_MODEL,
     timeoutMs: 7_200_000,
     resume: false,
@@ -64,6 +66,7 @@ function parseArgs(argv) {
     else if (arg === '--arms') opts.arms = takeValue().split(',').map((arm) => arm.trim()).filter(Boolean);
     else if (arg === '--runs') opts.runs = Number.parseInt(takeValue(), 10);
     else if (arg === '--profile') opts.profile = takeValue();
+    else if (arg === '--fixture') opts.fixture = path.resolve(takeValue());
     else if (arg === '--model') opts.model = takeValue();
     else if (arg === '--timeout-ms') opts.timeoutMs = Number.parseInt(takeValue(), 10);
     else throw new Error(`Unknown option: ${arg}`);
@@ -72,6 +75,9 @@ function parseArgs(argv) {
   if (opts.help) return opts;
   if (!opts.task) throw new Error('--task is required.');
   if (!fs.existsSync(opts.task)) throw new Error(`Task prompt not found: ${opts.task}`);
+  if (opts.fixture && !fs.existsSync(opts.fixture)) {
+    throw new Error(`Fixture directory not found: ${opts.fixture}`);
+  }
   if (!Number.isInteger(opts.runs) || opts.runs < 1) throw new Error('--runs must be a positive integer.');
   if (!Number.isInteger(opts.timeoutMs) || opts.timeoutMs < 1000) {
     throw new Error('--timeout-ms must be a positive integer.');
@@ -151,13 +157,17 @@ function createSetupProject(target, profile) {
   }
 }
 
-function prepareProject(target, arm, profile, runDir) {
+function prepareProject(target, arm, profile, runDir, fixture) {
   if (fs.existsSync(target)) {
     throw new Error(`Project directory already exists: ${target}`);
   }
   fs.mkdirSync(path.dirname(target), { recursive: true });
   if (arm === 'baseline') createBaselineProject(target);
   else createSetupProject(target, profile);
+
+  if (fixture) {
+    fs.cpSync(fixture, target, { recursive: true, force: true });
+  }
 
   let result = runText('git', ['init', '-q', '-b', 'main'], { cwd: target });
   if (result.status !== 0) fail(`git init failed: ${result.stderr}`, null);
@@ -538,6 +548,7 @@ function main() {
     prompt,
     model: opts.model,
     profile: opts.profile,
+    fixture: opts.fixture ? path.relative(repoRoot, opts.fixture) : null,
     arms: opts.arms,
     runs: opts.runs,
     startedAt: new Date().toISOString(),
@@ -560,7 +571,7 @@ function main() {
         const first = runText('git', ['rev-list', '--max-parents=0', 'HEAD'], { cwd: projectDir });
         baseSha = first.status === 0 ? first.stdout.trim().split('\n')[0] : rev.stdout.trim();
       } else {
-        const prepared = prepareProject(projectDir, arm, opts.profile, runDir);
+        const prepared = prepareProject(projectDir, arm, opts.profile, runDir, opts.fixture);
         baseSha = prepared.baseSha;
       }
 
