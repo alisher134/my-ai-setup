@@ -1,2 +1,14 @@
+# Hook installation is handled by scripts/install-hooks.mjs (skips outside git and in CI),
+# so lefthook's own postinstall stays disabled.
 allowBuilds:
-  lefthook: true
+  lefthook: false
+
+# Steiger 0.11 (via @feature-sliced/steiger-plugin 0.9) declares older optional peer ranges for
+# TypeScript and Vitest; widen them for the versions used by this starter.
+overrides:
+  'tsconfck>typescript:peer': '^5.0.0 || ^7.0.0'
+  '@steiger/toolkit>vitest:peer': '^1.6.0 || ^2.1.8 || ^3.0.0 || ^5.0.0'
+
+allowedDeprecatedVersions:
+  # tsconfck 3.1.6 is the latest release and is marked "unmaintained" upstream.
+  tsconfck: '*'

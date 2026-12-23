@@ -10,7 +10,7 @@ pnpm exec playwright install chromium   # once, for E2E
 pnpm run dev
 ```
 
-`lefthook` installs pre-commit and commit-msg hooks automatically during `pnpm install` when the folder is a git repository. If you run `git init` later, run `pnpm run hooks:install`.
+`lefthook` installs pre-commit and commit-msg hooks automatically during `pnpm install` when the folder is a git repository (via `scripts/install-hooks.mjs`; outside git it skips quietly). If you run `git init` later, run `pnpm run hooks:install`.
 
 ## Scripts
 
@@ -44,7 +44,7 @@ src/
 ├── test/       Vitest setup + MSW server
 └── shared/     add business-agnostic lib/ and ui/ slices here
 e2e/            Playwright smoke + axe test
-scripts/        bundle budget check
+scripts/        bundle budget check and git hook installer
 .github/        CI workflow
 .oxfmtrc.json   Oxfmt formatting config
 steiger.config.ts FSD architecture linter config

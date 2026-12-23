@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.1 — 2026-12-23
+
+- Clean `pnpm install` output for the `react-vite` starter:
+  - Lefthook's own postinstall is disabled (`allowBuilds: lefthook: false`); hooks are installed by `scripts/install-hooks.mjs` via `prepare`, which skips quietly outside a git repo and in CI. `pnpm run hooks:install` still works.
+  - `pnpm-workspace.yaml` widens Steiger's optional peer ranges via `overrides` (`tsconfck>typescript:peer`, `@steiger/toolkit>vitest:peer`) and mutes the upstream `tsconfck@3.1.6` deprecation notice via `allowedDeprecatedVersions`. No peer/deprecation warnings on a fresh install; `pnpm peers check` is clean.
+- Tests and starter docs updated; tests: 69.
+
 ## 0.10.0 — 2026-12-23
 
 - `react-vite` template now ships the full local quality toolchain:

@@ -43,6 +43,7 @@ test('create scaffolds a runnable starter with prefilled AGENTS.md and docs', (t
   assert.ok(pkg.scripts['format:check']);
   assert.ok(pkg.scripts.steiger);
   assert.ok(pkg.scripts['hooks:install']);
+  assert.equal(pkg.scripts.prepare, 'node scripts/install-hooks.mjs');
   assert.match(pkg.scripts.validate, /format:check/);
   assert.match(pkg.scripts.validate, /steiger/);
 
@@ -71,10 +72,16 @@ test('create scaffolds a runnable starter with prefilled AGENTS.md and docs', (t
     fs.readFileSync(path.join(target, 'commitlint.config.mjs'), 'utf8'),
     /@commitlint\/config-conventional/,
   );
-  assert.match(
-    fs.readFileSync(path.join(target, 'pnpm-workspace.yaml'), 'utf8'),
-    /allowBuilds:\s*\n\s*lefthook: true/,
-  );
+  const installHooks = fs.readFileSync(path.join(target, 'scripts/install-hooks.mjs'), 'utf8');
+  assert.match(installHooks, /git.*rev-parse/);
+  assert.match(installHooks, /process\.env\.CI/);
+  assert.match(installHooks, /lefthook.*install/);
+
+  const pnpmWorkspace = fs.readFileSync(path.join(target, 'pnpm-workspace.yaml'), 'utf8');
+  assert.match(pnpmWorkspace, /allowBuilds:\s*\n\s*lefthook: false/);
+  assert.match(pnpmWorkspace, /'tsconfck>typescript:peer'/);
+  assert.match(pnpmWorkspace, /'@steiger\/toolkit>vitest:peer'/);
+  assert.match(pnpmWorkspace, /allowedDeprecatedVersions:\s*\n(\s*#.*\n)*\s*tsconfck: '\*'/);
 
   const agents = fs.readFileSync(path.join(target, 'AGENTS.md'), 'utf8');
   assert.match(agents, /ai-kit:rules:start/);

@@ -21,7 +21,7 @@
 
 ## Git hooks and commits
 
-- `lefthook` installs git hooks on `pnpm install` when `.git` exists; run `pnpm run hooks:install` after a late `git init`.
+- `lefthook` installs git hooks via `scripts/install-hooks.mjs` (`prepare`) when `.git` exists; it skips outside git and in CI. Run `pnpm run hooks:install` after a late `git init`.
 - Pre-commit runs `oxfmt --check` and `oxlint` on staged files; commit-msg runs `commitlint` with Conventional Commits (`feat:`, `fix:`, `docs:`, `chore:`, …).
 - Hooks are a fast local guard; `pnpm run validate` in CI stays the source of truth.
 

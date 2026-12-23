@@ -17,6 +17,7 @@
     "e2e": "pnpm run build && playwright test",
     "check:bundle": "node scripts/check-bundle-size.mjs",
     "hooks:install": "lefthook install",
+    "prepare": "node scripts/install-hooks.mjs",
     "validate": "pnpm run typecheck && pnpm run lint && pnpm run format:check && pnpm run steiger && pnpm run test && pnpm run build && pnpm run check:bundle"
   },
   "dependencies": {
