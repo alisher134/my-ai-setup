@@ -375,7 +375,8 @@ function measureSource(target) {
     } else {
       nonTestLoc += countLines(text);
     }
-    anyCount += (text.match(/\bany\b/g) ?? []).length;
+    anyCount += (text.match(/:\s*any\b|\bas\s+any\b|<any>|\bany\s*\||\|\s*any\b/g) ?? [])
+      .length;
     castCount += (text.match(/\sas\s+[A-Z]/g) ?? []).length;
     suppressionCount += (text.match(/@ts-(?:ignore|expect-error)/g) ?? []).length;
   }
