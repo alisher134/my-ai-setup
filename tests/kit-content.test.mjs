@@ -37,6 +37,7 @@ const COMMANDS = [
   'spec',
   'review',
   'verify',
+  'verify-setup',
   'finish',
   'fix',
   'refactor',
@@ -53,6 +54,7 @@ const DOCS = [
   'conventions.md',
   'design-system.md',
   'testing.md',
+  'verification.md',
   'patterns.md',
   'lessons.md',
   'decisions/README.md',
@@ -397,6 +399,43 @@ test('kit workflow requires safe refactoring with characterization tests', () =>
 
   assert.match(readKit('.opencode/skills/readability-first/SKILL.md'), /`refactoring` skill/);
   assert.match(readKit('.opencode/docs/checklists/definition-of-done.md'), /Refactors preserve behavior/);
+});
+
+test('kit ships a project verification recipe and prove-it command', () => {
+  const template = readKit('AGENTS.md.template');
+  assert.match(template, /\.opencode\/docs\/verification\.md/);
+  assert.match(template, /\/verify-setup/);
+
+  const setup = readKit('.opencode/commands/verify-setup.md');
+  const fm = frontmatter(setup);
+  assert.match(fm, /^description:\s*.+$/m);
+  assert.match(setup, /\.opencode\/docs\/verification\.md/);
+  for (const heading of ['Launch', 'Doctor', 'Drive', 'Evidence', 'Cleanup', 'Feature map']) {
+    assert.match(setup, new RegExp(`\\b${heading}\\b`), `verify-setup: missing ${heading}`);
+  }
+  assert.match(setup, /project-owned/i);
+  assert.match(setup, /3[–-]5/);
+  assert.match(setup, /prove/i);
+  assert.match(setup, /cleanup.*after|after.*cleanup/i);
+  assert.match(setup, /never kill by process name/i);
+  assert.match(setup, /portable/i);
+  assert.match(setup, /absolute (user|machine)|machine paths/i);
+  assert.match(setup, /`ui-verification` skill/);
+  assert.match(setup, /do not change product behavior|not product features|without changing/i);
+
+  const recipe = readKit('.opencode/docs/verification.md');
+  assert.match(recipe, /\/verify-setup/);
+  assert.match(recipe, /portable|machine paths|absolute user paths/i);
+  for (const heading of ['Launch', 'Doctor', 'Drive', 'Evidence', 'Cleanup', 'Feature map']) {
+    assert.match(recipe, new RegExp(`^## ${heading}`, 'm'), `verification.md: missing ${heading}`);
+  }
+
+  const verifier = readKit('.opencode/agents/verifier.md');
+  assert.match(verifier, /\.opencode\/docs\/verification\.md/);
+  const ui = readKit('.opencode/skills/ui-verification/SKILL.md');
+  assert.match(ui, /\.opencode\/docs\/verification\.md/);
+  const verifyCommand = readKit('.opencode/commands/verify.md');
+  assert.match(verifyCommand, /\.opencode\/docs\/verification\.md/);
 });
 
 test('kit defines the risk-tier closing gate and project-owned docs', () => {

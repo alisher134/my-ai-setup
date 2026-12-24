@@ -100,6 +100,8 @@ test('create scaffolds a runnable starter with prefilled AGENTS.md and docs', (t
   assert.match(agents, /lefthook\.yml/);
   assert.match(agents, /\.opencode\/docs\/patterns\.md/);
   assert.match(agents, /\.opencode\/docs\/lessons\.md/);
+  assert.match(agents, /\.opencode\/docs\/verification\.md/);
+  assert.match(agents, /\/verify-setup/);
   assert.match(agents, /smallest sufficient change/);
   assert.match(agents, /`refactoring` skill/);
   assert.match(agents, /\/refactor/);
@@ -129,6 +131,18 @@ test('create scaffolds a runnable starter with prefilled AGENTS.md and docs', (t
   const kitLessons = fs.readFileSync(path.join(realKit, '.opencode/docs/lessons.md'), 'utf8');
   assert.match(starterLessons, /Lessons Learned/);
   assert.notEqual(starterLessons, kitLessons);
+
+  const starterVerification = fs.readFileSync(
+    path.join(target, '.opencode/docs/verification.md'),
+    'utf8',
+  );
+  assert.match(starterVerification, /http:\/\/127\.0\.0\.1:4173/);
+  assert.match(starterVerification, /pnpm run e2e/);
+  assert.match(starterVerification, /Feature map/);
+  assert.notEqual(
+    starterVerification,
+    fs.readFileSync(path.join(realKit, '.opencode/docs/verification.md'), 'utf8'),
+  );
 
   const smokeSpec = fs.readFileSync(path.join(target, 'e2e/smoke.spec.ts'), 'utf8');
   assert.match(smokeSpec, /getByRole\('main'\)/);

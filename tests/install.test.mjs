@@ -327,6 +327,22 @@ test('project-owned docs are never tracked by sync and never conflict', (t) => {
   assert.equal(Object.hasOwn(readManifest(target).files, docsRel), false);
 });
 
+test('project verification recipe is project-owned and survives sync', (t) => {
+  const target = tmpDir(t, 'ai-kit-target-');
+  initProject({ targetDir: target, kitDir: realKit, version: '0.5.0', profile: 'core' });
+
+  const rel = '.opencode/docs/verification.md';
+  assert.ok(fs.existsSync(path.join(target, rel)));
+  assert.equal(Object.hasOwn(readManifest(target).files, rel), false);
+
+  const custom = '# Project verification recipe\n\npnpm run custom-drive\n';
+  fs.writeFileSync(path.join(target, rel), custom);
+  const result = syncProject({ targetDir: target, kitDir: realKit, version: '0.5.1' });
+  assert.deepEqual(result.conflicts, []);
+  assert.equal(result.entries.some((entry) => entry.path === rel), false);
+  assert.equal(fs.readFileSync(path.join(target, rel), 'utf8'), custom);
+});
+
 test('sync never overwrites the project-owned AGENTS.md', (t) => {
   const kit = copyKit(t);
   const target = tmpDir(t, 'ai-kit-target-');

@@ -30,6 +30,7 @@ function makeHealthyProject(t) {
     '.opencode/docs/conventions.md': '# Conventions\n\nProject conventions.\n',
     '.opencode/docs/design-system.md': '# Design system\n\nProject tokens.\n',
     '.opencode/docs/testing.md': '# Testing\n\nProject testing notes.\n',
+    '.opencode/docs/verification.md': '# Verification\n\nProject verification recipe.\n',
   };
   for (const [rel, content] of Object.entries(docs)) {
     fs.writeFileSync(path.join(target, rel), content);
@@ -146,6 +147,7 @@ test('diagnoseProject warns about placeholders and missing gates after a fresh i
   assert.equal(checkOf(result, 'kit-files').status, 'ok');
   assert.equal(checkOf(result, 'project-map').status, 'warn');
   assert.equal(checkOf(result, 'project-docs').status, 'warn');
+  assert.match(checkOf(result, 'project-docs').message, /verification\.md/);
   assert.equal(checkOf(result, 'scripts').status, 'warn');
   assert.equal(checkOf(result, 'strict-ts').status, 'warn');
   assert.equal(checkOf(result, 'git').status, 'warn');

@@ -66,10 +66,11 @@ test('init --profile core installs only core skills and commands', (t) => {
     .readdirSync(path.join(target, '.opencode/commands'))
     .map((file) => file.replace(/\.md$/, ''))
     .sort();
-  assert.equal(commands.length, 12);
+  assert.equal(commands.length, 13);
   assert.equal(commands.includes('audit'), false);
   assert.equal(commands.includes('test'), true);
   assert.equal(commands.includes('verify'), true);
+  assert.equal(commands.includes('verify-setup'), true);
   assert.equal(commands.includes('finish'), true);
   assert.equal(commands.includes('refactor'), true);
 

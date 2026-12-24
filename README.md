@@ -7,9 +7,9 @@
 ## Что даёт
 
 - **`AGENTS.md` в корне проекта** — генерируется из фактов репозитория: стек, пакетный менеджер, готовые команды проверок, правила работы, ссылки на доки и чек-листы.
-- **Контекст проекта в `.opencode/docs/`** — архитектура, конвенции, дизайн-система, тестирование, reference patterns и правило минимального изменения, lessons learned (подтверждённые `/retro`), ADR, Definition of Done и чек-лист фронтенд-ревью. Не конфликтует с обычной папкой `docs/` проекта.
-- **Ревьюер и приёмка в чистом контексте** — read-only субагенты `reviewer` (`/review`) и `verifier` (`/verify`), а также `/finish` — closing gate по risk-tier: Tier 2 (UI, хранение/сеть/состояние, безопасность, публичные контракты, >2 файлов или сомнения) обязателен с reviewer + verifier; Tier 1 — только docs/copy/test-only или ≤2 файла без изменения поведения.
-- **Повторяемые сценарии** — 13 команд (`/spec`, `/review`, `/verify`, `/finish`, `/fix`, `/refactor`, `/test`, `/security`, `/a11y`, `/perf`, `/pr`, `/retro`, `/audit`) + 22 скилла под React-задачи, включая браузерную проверку UI и безопасный рефакторинг.
+- **Контекст проекта в `.opencode/docs/`** — архитектура, конвенции, дизайн-система, тестирование, рецепт проверки приложения как пользователя (`verification.md`), reference patterns и правило минимального изменения, lessons learned (подтверждённые `/retro`), ADR, Definition of Done и чек-лист фронтенд-ревью. Не конфликтует с обычной папкой `docs/` проекта.
+- **Ревьюер и приёмка в чистом контексте** — read-only субагенты `reviewer` (`/review`) и `verifier` (`/verify`): verifier сначала использует проектный рецепт из `.opencode/docs/verification.md`, затем `ui-verification`; `/finish` — closing gate по risk-tier: Tier 2 (UI, хранение/сеть/состояние, безопасность, публичные контракты, >2 файлов или сомнения) обязателен с reviewer + verifier; Tier 1 — только docs/copy/test-only или ≤2 файла без изменения поведения.
+- **Повторяемые сценарии** — 14 команд (`/spec`, `/review`, `/verify`, `/verify-setup`, `/finish`, `/fix`, `/refactor`, `/test`, `/security`, `/a11y`, `/perf`, `/pr`, `/retro`, `/audit`) + 22 скилла под React-задачи, включая браузерную проверку UI и безопасный рефакторинг.
 - **CLI без зависимостей** — `ai-kit create` (новый проект со стартовым шаблоном), `init` / `sync` с манифестом и защитой локальных правок, `doctor` для диагностики здоровья проекта.
 
 ## Быстрый старт
@@ -39,10 +39,10 @@ Git-hooks (`lefthook`: форматирование и lint на pre-commit, com
 # из корня репозитория my-ai-setup; target может быть существующим проектом или путём под новый
 node bin/ai-kit.mjs init /path/to/project
 
-# компактный профиль для большинства проектов: 14 базовых скиллов и 12 команд
+# компактный профиль для большинства проектов: 14 базовых скиллов и 13 команд
 node bin/ai-kit.mjs init /path/to/project --profile core
 
-# полный набор (22 скилла, 13 команд) — профиль по умолчанию
+# полный набор (22 скилла, 14 команд) — профиль по умолчанию
 node bin/ai-kit.mjs init /path/to/project --profile full
 ```
 
@@ -67,15 +67,15 @@ node bin/ai-kit.mjs create ../my-app
     ├── .ai-kit-manifest.json        # манифест кита: версия и хэши файлов
     ├── agents/reviewer.md           # read-only ревьюер кода (субагент)
     ├── agents/verifier.md           # read-only приёмка по ТЗ и браузерная проверка (субагент)
-    ├── commands/                    # /spec /review /verify /finish /fix /refactor /test /security /a11y /perf /pr /retro /audit
+    ├── commands/                    # /spec /review /verify /verify-setup /finish /fix /refactor /test /security /a11y /perf /pr /retro /audit
     ├── skills/                      # 22 скилла, см. раздел «Скиллы» ниже
-    └── docs/                        # architecture, conventions, design-system, testing, decisions, checklists
+    └── docs/                        # architecture, conventions, design-system, testing, verification, decisions, checklists
 ```
 
 ### После init
 
 1. Открой `AGENTS.md`: заполни `## Project map` реальными директориями, проверь команды (они взяты из `package.json`; для TypeScript-проекта с `tsconfig.json` без скрипта `typecheck` подставится `npx tsc --noEmit`, а для solution-style tsconfig с `references`, как в Vite-шаблоне, — `npx tsc -b`). Если чего-то не хватает — добавь скрипты `typecheck` / `lint` / `test` / `build`.
-2. Заполни `.opencode/docs/` тем, что уже знаешь о проекте: архитектура, конвенции, токены дизайн-системы, тесты. Пустые шаблоны — это приглашение зафиксировать факты, а не обязательство заполнить всё сразу.
+2. Заполни `.opencode/docs/` тем, что уже знаешь о проекте: архитектура, конвенции, токены дизайн-системы, тесты. Для проверки приложения как пользователя запусти `/verify-setup` — он создаст/обновит `.opencode/docs/verification.md` (launch/doctor/drive/evidence/cleanup и карта 3–5 ключевых фич) и один раз прогонит рецепт end-to-end. Пустые шаблоны — это приглашение зафиксировать факты, а не обязательство заполнить всё сразу.
 3. Закоммить `AGENTS.md` и `.opencode/` в репозиторий.
 4. Дальше работа идёт через команды OpenCode: `/spec <задача>`, реализация, `/finish`, `/pr`.
 
@@ -85,7 +85,8 @@ node bin/ai-kit.mjs create ../my-app
 | --- | --- |
 | `/spec <задача>` | В агенте `plan`: спека с целью, scope, acceptance criteria, UI-состояниями, контрактами, планом и тестами |
 | `/review [scope]` | Запускает read-only субагента `reviewer` в чистом контексте; находки по severity с `file:line`. Можно указать фокус `a11y` / `security` / `performance` / `architecture` / `tests` — reviewer загрузит профильный скилл |
-| `/verify [scope]` | Запускает read-only субагента `verifier`: проверка каждого acceptance criterion в реальном браузере/рантайме, вердикт PASS/FAIL/PARTIAL с доказательствами |
+| `/verify [scope]` | Запускает read-only субагента `verifier`: проверка каждого acceptance criterion в реальном браузере/рантайме по проектному рецепту `verification.md` (если есть), вердикт PASS/FAIL/PARTIAL с доказательствами |
+| `/verify-setup [scope]` | Создаёт или обновляет project-owned `.opencode/docs/verification.md`: launch/doctor/drive/evidence/cleanup + карта 3–5 пользовательских фич; затем один раз прогоняет рецепт и фиксирует доказательства |
 | `/finish [scope]` | Closing gate: проверки → risk tier (Tier 2 по умолчанию) → при необходимости reviewer, исправления и verifier → отчёт с доказательствами |
 | `/fix <баг>` | Воспроизведение → root cause → падающий регресс-тест → минимальный фикс → checks → closing gate |
 | `/refactor <target>` | Безопасный рефакторинг по `refactoring`: baseline → characterization-тесты → маленькие шаги с проверками → reviewer/verifier |

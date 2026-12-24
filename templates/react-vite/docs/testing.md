@@ -10,7 +10,7 @@
 - `pnpm run steiger` — FSD architecture linter (`steiger.config.ts`).
 - `pnpm run check:bundle` — gzip budget: JS ≤ 130 kB, CSS ≤ 20 kB.
 
-For user-visible changes, also verify the app in a real browser with the `ui-verification` skill (desktop/mobile/keyboard focus, states, console/network, axe, and a quick Core Web Vitals smoke). Non-trivial changes go through the `reviewer` first and then the independent `verifier` (`/verify`) after fixes.
+For user-visible changes, also verify the app in a real browser with the `ui-verification` skill using `.opencode/docs/verification.md` when present (launch/doctor/drive/evidence/cleanup + feature map; refresh it with `/verify-setup`). Check desktop/tablet/mobile, keyboard focus, states, console/network, axe, and a quick Core Web Vitals smoke. Non-trivial changes go through the `reviewer` first and then the independent `verifier` (`/verify`) after fixes.
 
 Confirmed durable lessons live in `.opencode/docs/lessons.md`; run `/retro` after repeated corrections and keep that file current.
 

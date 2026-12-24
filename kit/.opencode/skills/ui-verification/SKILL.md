@@ -23,6 +23,7 @@ Tests and code review are not enough for user-visible work. Open the product the
 
 ## 2. Prepare the running app
 
+- If `.opencode/docs/verification.md` exists, use its Launch, Doctor, Drive, Evidence and Cleanup recipe and the relevant feature-map flows first. If it is missing, stale or wrong for this app, note that in the report and suggest `/verify-setup` to refresh it.
 - Run the project's fast checks first (typecheck, lint, tests) and fix failures before browser work.
 - Build and start the production preview, or the dev server when preview is not available. Do not verify only against unit tests.
 - Prefer the project's existing e2e setup when it already covers the flow; use ad-hoc Playwright/browser checks for exploratory and visual work.

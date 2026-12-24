@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.0 — 2026-12-24
+
+- Added `/verify-setup [scope]` (included in `core` and `full`): interviews the repository and writes project-owned `.opencode/docs/verification.md` with Launch / Doctor / Drive / Evidence / Cleanup plus a 3–5 feature user-level map, then proves the recipe end-to-end (launch, doctor, drive one feature, capture evidence, clean up, confirm evidence survives). It never changes product behavior or dependencies and never kills processes by name.
+- Wired the project verification recipe into the `verifier` agent, `/verify`, the `ui-verification` skill and Definition of Done: when `.opencode/docs/verification.md` exists, verification uses its launch/drive/cleanup recipe and relevant feature-map flows first (stale recipe steps are reported, not silently bypassed).
+- Added a filled starter recipe in `templates/react-vite/docs/verification.md` (production preview on `127.0.0.1:4173`, Playwright/axe smoke, feature map for the home page) and a generic kit template for existing projects.
+- `ai-kit doctor` now includes `verification.md` in project-docs checks, so a fresh `init` warns until the project fills it or runs `/verify-setup`; starter `create` remains healthy because its recipe is prefilled.
+- README/AGENTS/commands updated: 14 commands total (13 core, 14 full); tests: 78.
+
 ## 0.15.0 — 2026-12-23
 
 - Replaced the vague "non-trivial" review rule with an explicit risk-tier closing gate:

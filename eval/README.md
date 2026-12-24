@@ -25,6 +25,7 @@ Then read `summary.json` in the output directory. Each run has its project, raw 
 - `stress-race-search.md` — stale async search response race; use with `--fixture eval/fixtures/stress-race-search`.
 - `pilot-priority-filter.md`, `pilot-storage-warning.md`, `pilot-summary-refactor.md` — feature, seeded bugfix and refactor on the pilot task-board repo (use `--arms project --source /path/to/pilot`; warning task uses `eval/fixtures/pilot-storage-warning`).
 - `nextjs-seo.md` — SEO metadata/robots/sitemap on an existing Next.js App Router repo (`--arms project --source ...`).
+- `verify-setup-nextjs.md` — run `/verify-setup` on the Next.js App Router repo (no e2e/validate scripts) to generate/prove `.opencode/docs/verification.md`.
 - `form-feedback.md` — fixed-scope React Hook Form + Zod feature task used for `core` vs `full` repeats and blind scoring.
 
 The stress fixtures intentionally start with passing starter tests where possible so the defect is hidden until the prompt is investigated; `stress-perf-list` measures real browser timings.
