@@ -5,7 +5,7 @@ const INCLUDED_CHECKS = [
   'Playwright E2E + axe accessibility scan',
   'Bundle size budget',
   'GitHub Actions CI',
-] as const
+] as const;
 
 export function HomePage() {
   return (
@@ -24,5 +24,5 @@ export function HomePage() {
         </ul>
       </section>
     </main>
-  )
+  );
 }

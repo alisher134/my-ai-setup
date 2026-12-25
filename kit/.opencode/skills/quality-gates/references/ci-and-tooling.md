@@ -78,14 +78,25 @@ export default tseslint.config(
 );
 ```
 
-## 4. Prettier and editor baseline
+## 4. Formatter (Oxfmt) and editor baseline
 
 ```json
 {
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
   "singleQuote": true,
   "semi": true,
   "trailingComma": "all",
-  "printWidth": 100
+  "bracketSpacing": true,
+  "arrowParens": "always",
+  "ignorePatterns": [
+    ".opencode/**",
+    "coverage",
+    "dist",
+    "playwright-report",
+    "pnpm-lock.yaml",
+    "test-results"
+  ]
 }
 ```
 

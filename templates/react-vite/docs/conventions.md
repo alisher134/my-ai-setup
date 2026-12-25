@@ -15,7 +15,7 @@
 
 ## Formatting
 
-- Oxfmt with `.oxfmtrc.json`: single quotes, no semicolons, 100-column width, `all` trailing commas, sorted `package.json`.
+- Oxfmt with `.oxfmtrc.json`: single quotes, semicolons, 100-column width, `all` trailing commas, bracket spacing, always arrow parens, sorted `package.json`.
 - `pnpm run format` writes formatting; `pnpm run format:check` verifies it (runs in `validate` and in the pre-commit hook for staged files).
 - Generated and kit-owned folders (`.opencode/**`, `dist`, `coverage`, reports, lockfile) are ignored by the formatter.
 

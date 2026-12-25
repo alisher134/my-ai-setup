@@ -57,9 +57,23 @@ test('create scaffolds a runnable starter with prefilled AGENTS.md and docs', (t
   assert.match(viteConfig, /branches: 75/);
 
   const oxfmtConfig = JSON.parse(fs.readFileSync(path.join(target, '.oxfmtrc.json'), 'utf8'));
-  assert.equal(oxfmtConfig.singleQuote, true);
-  assert.equal(oxfmtConfig.semi, false);
-  assert.ok(oxfmtConfig.ignorePatterns.includes('.opencode/**'));
+  assert.deepEqual(oxfmtConfig, {
+    $schema: './node_modules/oxfmt/configuration_schema.json',
+    printWidth: 100,
+    singleQuote: true,
+    semi: true,
+    trailingComma: 'all',
+    bracketSpacing: true,
+    arrowParens: 'always',
+    ignorePatterns: [
+      '.opencode/**',
+      'coverage',
+      'dist',
+      'playwright-report',
+      'pnpm-lock.yaml',
+      'test-results',
+    ],
+  });
 
   const steigerConfig = fs.readFileSync(path.join(target, 'steiger.config.ts'), 'utf8');
   assert.match(steigerConfig, /fsd\.configs\.recommended/);

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.16.1 — 2026-12-25
+
+- Starter `.oxfmtrc.json` now enables semicolons, bracket spacing and always arrow parens (with 100-column width, single quotes, all trailing commas and existing ignore patterns); reformatted starter JS/TS/TSX sources to match.
+- Updated starter conventions and quality-gates tooling reference to document the exact new Oxfmt config. `pnpm run format:check`, `validate` and `e2e` verified on a freshly created starter; tests: 78.
+
 ## 0.16.0 — 2026-12-24
 
 - Added `/verify-setup [scope]` (included in `core` and `full`): interviews the repository and writes project-owned `.opencode/docs/verification.md` with Launch / Doctor / Drive / Evidence / Cleanup plus a 3–5 feature user-level map, then proves the recipe end-to-end (launch, doctor, drive one feature, capture evidence, clean up, confirm evidence survives). It never changes product behavior or dependencies and never kills processes by name.

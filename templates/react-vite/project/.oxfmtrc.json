@@ -2,8 +2,10 @@
   "$schema": "./node_modules/oxfmt/configuration_schema.json",
   "printWidth": 100,
   "singleQuote": true,
-  "semi": false,
+  "semi": true,
   "trailingComma": "all",
+  "bracketSpacing": true,
+  "arrowParens": "always",
   "ignorePatterns": [
     ".opencode/**",
     "coverage",
