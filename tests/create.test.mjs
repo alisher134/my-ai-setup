@@ -19,6 +19,41 @@ function tmpDir(t, prefix) {
   return dir;
 }
 
+function stripJsonc(text) {
+  let out = '';
+  let inString = false;
+  let escaped = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    const next = text[i + 1];
+    if (inString) {
+      out += ch;
+      if (escaped) escaped = false;
+      else if (ch === '\\') escaped = true;
+      else if (ch === '"') inString = false;
+      continue;
+    }
+    if (ch === '"') {
+      inString = true;
+      out += ch;
+      continue;
+    }
+    if (ch === '/' && next === '/') {
+      while (i < text.length && text[i] !== '\n') i++;
+      out += '\n';
+      continue;
+    }
+    if (ch === '/' && next === '*') {
+      i += 2;
+      while (i < text.length && !(text[i] === '*' && text[i + 1] === '/')) i++;
+      i++;
+      continue;
+    }
+    out += ch;
+  }
+  return out;
+}
+
 test('create scaffolds a runnable starter with prefilled AGENTS.md and docs', (t) => {
   const target = path.join(tmpDir(t, 'ai-kit-create-'), 'My App');
   const result = createProject({
@@ -55,6 +90,35 @@ test('create scaffolds a runnable starter with prefilled AGENTS.md and docs', (t
   assert.match(viteConfig, /thresholds:/);
   assert.match(viteConfig, /lines: 80/);
   assert.match(viteConfig, /branches: 75/);
+  for (const alias of ['@app', '@pages', '@widgets', '@features', '@entities', '@shared', '@']) {
+    assert.match(
+      viteConfig,
+      new RegExp(`(['"])${alias}\\1:\\s*srcPath\\(`),
+      `missing Vite alias ${alias}`,
+    );
+  }
+
+  const tsconfigApp = JSON.parse(
+    stripJsonc(fs.readFileSync(path.join(target, 'tsconfig.app.json'), 'utf8')),
+  );
+  assert.deepEqual(tsconfigApp.compilerOptions.paths, {
+    '@/*': ['./src/*'],
+    '@app/*': ['./src/app/*'],
+    '@pages/*': ['./src/pages/*'],
+    '@widgets/*': ['./src/widgets/*'],
+    '@features/*': ['./src/features/*'],
+    '@entities/*': ['./src/entities/*'],
+    '@shared/*': ['./src/shared/*'],
+  });
+
+  const mainEntry = fs.readFileSync(
+    path.join(target, 'src/app/entrypoint/main.tsx'),
+    'utf8',
+  );
+  assert.match(mainEntry, /from '@app\/routes\/App'/);
+  assert.match(mainEntry, /import '@app\/styles\/index\.css'/);
+  const appRoutes = fs.readFileSync(path.join(target, 'src/app/routes/App.tsx'), 'utf8');
+  assert.match(appRoutes, /from '@pages\/home'/);
 
   const oxfmtConfig = JSON.parse(fs.readFileSync(path.join(target, '.oxfmtrc.json'), 'utf8'));
   assert.deepEqual(oxfmtConfig, {

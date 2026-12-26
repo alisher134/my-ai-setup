@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.16.2 — 2026-12-26
+
+- Starter TypeScript path aliases expanded for FSD: kept `@/*` → `src/*` and added `@app/*`, `@pages/*`, `@widgets/*`, `@features/*`, `@entities/*`, `@shared/*` in `tsconfig.app.json` and `vite.config.ts` (`resolve.alias` via a shared `srcPath` helper). Steiger resolves the same tsconfig paths.
+- Starter entrypoints now use `@app/...` and `@pages/...`; `architecture.md`, `conventions.md` and `patterns.md` document the alias set and public-API import rules.
+- Verified on a fresh `ai-kit create` starter: `pnpm run validate` (including typecheck, lint, format:check, Steiger, coverage, build, bundle budget) passed and `pnpm run e2e` 2/2 passed. Tests: 78. (Published together with the 0.16.1 Oxfmt starter config change.)
+
 ## 0.16.1 — 2026-12-25
 
 - Starter `.oxfmtrc.json` now enables semicolons, bracket spacing and always arrow parens (with 100-column width, single quotes, all trailing commas and existing ignore patterns); reformatted starter JS/TS/TSX sources to match.

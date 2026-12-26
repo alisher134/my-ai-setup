@@ -35,7 +35,7 @@ src/
 - `model/` owns state, validation and derived values; expose a typed hook/API to `ui/`.
 - `api/` owns requests and response parsing; no React imports.
 - `lib/` is pure and deterministic; `config/` holds named constants and labels.
-- Import lower layers only, and import other slices through their public `index.ts` via `@/`. Use explicit named exports; never add logic to a barrel.
+- Import lower layers only, and import other slices through their public `index.ts` via the layer alias (`@pages/home`, `@features/add-to-cart`, `@shared/lib/formatDate`; `@/*` also maps to `src/*`). Use explicit named exports; never add logic to a barrel.
 - Colocate `*.test.ts(x)` next to code. Put cross-module flows in page tests or e2e.
 
 ## Persistence boundary
@@ -43,7 +43,7 @@ src/
 Validate everything read from storage (and APIs, URL params, env) at the boundary. Keep parsing pure and return an explicit status instead of throwing everywhere:
 
 ```ts
-import { z } from 'zod'
+import { z } from 'zod';
 
 const storedNotesSchema = z.array(
   z.object({
@@ -51,26 +51,26 @@ const storedNotesSchema = z.array(
     title: z.string().min(1),
     done: z.boolean(),
   }),
-)
+);
 
 export type StoredNotes =
   | { status: 'ok'; notes: z.infer<typeof storedNotesSchema> }
   | { status: 'empty' }
-  | { status: 'corrupt' }
+  | { status: 'corrupt' };
 
 export function readStoredNotes(storage: Storage, key: string): StoredNotes {
-  const raw = storage.getItem(key)
-  if (raw === null) return { status: 'empty' }
+  const raw = storage.getItem(key);
+  if (raw === null) return { status: 'empty' };
 
-  let value: unknown
+  let value: unknown;
   try {
-    value = JSON.parse(raw)
+    value = JSON.parse(raw);
   } catch {
-    return { status: 'corrupt' }
+    return { status: 'corrupt' };
   }
 
-  const parsed = storedNotesSchema.safeParse(value)
-  return parsed.success ? { status: 'ok', notes: parsed.data } : { status: 'corrupt' }
+  const parsed = storedNotesSchema.safeParse(value);
+  return parsed.success ? { status: 'ok', notes: parsed.data } : { status: 'corrupt' };
 }
 ```
 

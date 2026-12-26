@@ -11,7 +11,7 @@
 - Hooks: `useSomething.ts` with an explicit `UseSomethingResult` interface.
 - Pure rules: `somethingRules.ts`, functions named by intent.
 - Constants/labels: `config/` segment; tests colocated as `*.test.ts(x)`.
-- FSD: imports only to lower layers; other slices via public API (`@/pages/home`, `@/shared/ui/text-field`); explicit named exports in slice-root `index.ts`, no `export *` and no logic in barrels.
+- FSD: imports only to lower layers; use the layer aliases — `@app/*`, `@pages/*`, `@widgets/*`, `@features/*`, `@entities/*`, `@shared/*` (and `@/*` for `src/*`) — configured in `tsconfig.app.json` and `vite.config.ts`. Import other slices via their public API (`@pages/home`, `@shared/ui/text-field`), keep intra-slice imports relative; explicit named exports in slice-root `index.ts`, no `export *` and no logic in barrels.
 
 ## Formatting
 
